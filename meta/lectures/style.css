@@ -1,0 +1,43 @@
+.slidev-layout blockquote > * {
+    font-size: 24px;
+    line-height: 42px;
+}
+
+.slidev-layout li {
+    font-size: 24px;
+    line-height: 42px;
+}
+
+.slidev-layout .col-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.slidev-layout .col-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.slidev-layout .col-right img {
+    display: block;
+    max-width: 90%;
+    max-height: 50vh;
+    height: auto;
+    margin: auto;
+}
+
+pre.slidev-code {
+    padding: 20px !important;
+    align-content: space-around;
+    transform: scale(90%);
+    display: flex;
+    transform-origin: right;
+}
+
+pre.slidev-code code {
+    font-size: 16px;
+}

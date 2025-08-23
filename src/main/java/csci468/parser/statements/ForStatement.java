@@ -1,0 +1,97 @@
+package csci468.parser.statements;
+
+import csci468.bytecode.ByteCodeGenerator;
+import csci468.bytecode.Label;
+import csci468.eval.CatscriptRuntime;
+import csci468.parser.CatscriptType;
+import csci468.parser.ParseErrorKind;
+import csci468.parser.SymbolTable;
+import csci468.parser.expressions.Expression;
+
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class ForStatement extends Statement {
+    private Expression expression;
+    private String variableName;
+    private List<Statement> body;
+
+    public void setExpression(Expression expression) {
+        this.expression = addChild(expression);
+    }
+
+    public void setBody(List<Statement> statements) {
+        this.body = new LinkedList<>();
+        for (Statement statement : statements) {
+            this.body.add(addChild(statement));
+        }
+    }
+
+    public Expression getExpression() {
+        return expression;
+    }
+
+    public String getVariableName() {
+        return variableName;
+    }
+
+    public List<Statement> getBody() {
+        return body;
+    }
+
+    public void setVariableName(String variableName) {
+        this.variableName = variableName;
+    }
+
+    @Override
+    public void validate(SymbolTable symbolTable) {
+        symbolTable.pushScope();
+        //TODO: Ensure variableName not already in symbolTable
+        //TODO: Ensure expression type is a listType
+        //TODO: Register variable component type in symbol table
+        //TODO: Validate statements in body
+        symbolTable.popScope();
+    }
+
+    private CatscriptType getComponentType() {
+        return ((CatscriptType.ListType) expression.getType()).getComponentType();
+    }
+
+    //==============================================================
+    // Implementation
+    //==============================================================
+    @Override
+    public void execute(CatscriptRuntime runtime) {
+        super.execute(runtime);
+    }
+
+    static AtomicInteger indexNum = new AtomicInteger();
+    @Override
+    public void transpile(StringBuilder javascript) {
+        int uniqueInt = indexNum.incrementAndGet();
+        String listVarName = "__tmp_val_" + uniqueInt;
+        String iteratorIndexName = "_for_it_" + uniqueInt;
+
+        // create temporary variable for list
+        javascript.append("var ").append(listVarName).append("=");
+        expression.transpile(javascript);
+        javascript.append(";");
+
+        //javascript for loop
+        javascript.append("for(var ").append(iteratorIndexName).append(" = 0;")
+                .append(iteratorIndexName).append(" < ").append(listVarName).append(".length;")
+                .append(iteratorIndexName).append("++){");
+        javascript.append("var ").append(variableName).append("=").append(listVarName).append("[").append(iteratorIndexName).append("];");
+        for (Statement statement : body) {
+            statement.transpile(javascript);
+        }
+        javascript.append("}");
+    }
+
+    @Override
+    public void compile(ByteCodeGenerator code) {
+       super.compile(code);
+    }
+}

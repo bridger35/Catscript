@@ -1,0 +1,80 @@
+package csci468.parser.statements;
+
+import csci468.bytecode.ByteCodeGenerator;
+import csci468.eval.CatscriptRuntime;
+import csci468.parser.CatscriptType;
+import csci468.parser.ParseErrorKind;
+import csci468.parser.SymbolTable;
+import csci468.parser.expressions.Expression;
+
+import java.util.Collections;
+import java.util.List;
+
+public class IfStatement extends Statement {
+    private Expression expression;
+    private List<Statement> trueStatements = Collections.emptyList();
+    private List<Statement> elseStatements = Collections.emptyList();
+
+    public Expression getExpression() {
+        return expression;
+    }
+
+    public void setExpression(Expression expression) {
+        this.expression = addChild(expression);
+    }
+
+    public List<Statement> getTrueStatements() {
+        return trueStatements;
+    }
+
+    public void setTrueStatements(List<Statement> statements) {
+        statements.forEach(this::addChild);
+        this.trueStatements = statements;
+    }
+
+    public List<Statement> getElseStatements() {
+        return elseStatements;
+    }
+
+    public void setElseStatements(List<Statement> statements) {
+        statements.forEach(this::addChild);
+        this.elseStatements = statements;
+    }
+
+    @Override
+    public void validate(SymbolTable symbolTable) {
+        //TODO: Ensure validation of expression
+        //TODO: Ensure Boolean is compatible with expression type
+        //TODO: Ensure Correct Scoping (See ForStatement for help)
+        //TODO: Ensure validation of trueStatements and elseStatements
+    }
+
+    //==============================================================
+    // Implementation
+    //==============================================================
+    @Override
+    public void execute(CatscriptRuntime runtime) {
+        super.execute(runtime);
+    }
+
+    @Override
+    public void transpile(StringBuilder javascript) {
+        javascript.append("if(");
+        expression.transpile(javascript);
+        javascript.append("){");
+        for (Statement stmt : trueStatements) {
+            stmt.transpile(javascript);
+        }
+        javascript.append("} else {");
+        for (Statement stmt : elseStatements) {
+            stmt.transpile(javascript);
+        }
+        javascript.append("}");
+    }
+
+    @Override
+    public void compile(ByteCodeGenerator code) {
+       super.compile(code);
+    }
+
+}

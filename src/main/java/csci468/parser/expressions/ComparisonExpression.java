@@ -1,0 +1,96 @@
+package csci468.parser.expressions;
+
+import csci468.bytecode.ByteCodeGenerator;
+import csci468.eval.CatscriptRuntime;
+import csci468.parser.CatscriptType;
+import csci468.parser.ParseErrorKind;
+import csci468.parser.SymbolTable;
+import csci468.tokenizer.Token;
+
+import static csci468.tokenizer.TokenType.*;
+
+public class ComparisonExpression extends Expression {
+
+    private Token operator;
+    private Expression leftHandSide;
+    private Expression rightHandSide;
+
+    public ComparisonExpression() {
+    }
+
+    public Token getOperator() {
+        return operator;
+    }
+
+    public void setOperator(Token operator) {
+        this.operator = operator;
+    }
+
+    public void setLeftHandSide(Expression leftHandSide) {
+        addChild(leftHandSide);
+        this.leftHandSide = leftHandSide;
+    }
+
+    public void setRightHandSide(Expression rightHandSide) {
+        addChild(rightHandSide);
+        this.rightHandSide = rightHandSide;
+    }
+
+    public Expression getLeftHandSide() {
+        return leftHandSide;
+    }
+
+    public Expression getRightHandSide() {
+        return rightHandSide;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + "[" + operator.getStringValue() + "]";
+    }
+
+    public boolean isLessThan() {
+        return operator.getType().equals(LESS);
+    }
+    public boolean isLessThanOrEqual() {
+        return operator.getType().equals(LESS_EQUAL);
+    }
+    public boolean isGreaterThanOrEqual() {
+        return operator.getType().equals(GREATER_EQUAL);
+    }
+    public boolean isGreater() {
+        return operator.getType().equals(GREATER);
+    }
+
+    @Override
+    public void validate(SymbolTable symbolTable) {
+        //TODO: validate leftHandSide and rightHandSide
+        //TODO: Ensure leftHandSide and rightHandSide are of type INT
+    }
+
+    @Override
+    public CatscriptType getType() {
+        return CatscriptType.BOOLEAN;
+    }
+
+    //==============================================================
+    // Implementation
+    //==============================================================
+
+    @Override
+    public Object evaluate(CatscriptRuntime runtime) {
+      return super.evaluate(runtime);
+    }
+
+    @Override
+    public void transpile(StringBuilder javascript) {
+        leftHandSide.transpile(javascript);
+        javascript.append(operator.getStringValue());
+        rightHandSide.transpile(javascript);
+    }
+
+    @Override
+    public void compile(ByteCodeGenerator code) {
+        super.compile(code);
+    }
+}
