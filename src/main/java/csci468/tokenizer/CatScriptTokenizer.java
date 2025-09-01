@@ -48,22 +48,104 @@ public class CatScriptTokenizer {
     }
 
     private boolean scanComment() {
-        // TODO implement comment scanning here
+        // IMPLEMENTED
+        if(matchAndConsume('/','/')){
+            while(peek() != '\n' && !tokenizationEnd()){
+                takeChar();
+            }
+            return true;
+        }
         return false;
     }
 
     private boolean scanString() {
         // TODO implement string scanning here!
+        int start = getCurrentPosition();
+        if(matchAndConsume('"')){
+            while(!tokenizationEnd()){
+                if(peek() == '\\' ){
+                    takeChar();
+
+                    if(peek() == '"'){
+                        takeChar();
+                    }else if(peek() == 'n'){
+                        line++;
+                        lineOffset=0;
+                        continue;
+
+                    }else if(peek() == 'r'){
+                        continue;
+
+                    }else if(peek() == 'f'){
+                        continue;
+
+                    }else if(peek() == 't'){
+                        continue;
+
+                    }else if(peek() == 'b'){
+                        continue;
+
+                    }else{
+                        if(!tokenizationEnd()){
+                            takeChar();
+
+                        }
+                        addToken(ERROR, src.substring(start, getCurrentPosition()), start );
+
+                        return true;
+                    }
+
+                } else if(peek() == '"'){
+                    break;
+                }
+                takeChar();
+
+            }
+            if(matchAndConsume('"')) {
+                addToken(STRING, src.substring(start+1, getCurrentPosition()-1), start);
+
+                return true;
+            }else{
+                addToken(ERROR, src.substring(start, getCurrentPosition()), start );
+
+                return true;
+            }
+
+        }
         return false;
     }
 
     private boolean scanIdentifier() {
         // TODO implement identifier scanning here
+        if(isAlphaNumericOrUnderscore(peek())){
+            int start = getCurrentPosition();
+            while(isAlphaNumericOrUnderscore(peek())){
+                takeChar();
+
+            }
+            String sub = src.substring(start,getCurrentPosition());
+            if(KEYWORDS.containsKey(sub)){
+                addToken(KEYWORDS.get(sub), sub, start);
+                //lineOffset=0;
+            }else {
+                addToken(IDENTIFIER, sub, start);
+                //lineOffset=0;
+            }
+            return true;
+        }
         return false;
     }
 
     private boolean scanNumber() {
-        // TODO implement number scanning here
+        // IMPLEMENTED
+        if(isDigit(peek())){
+            int start = getCurrentPosition();
+            while(isDigit(peek())){
+                takeChar();
+            }
+            addToken(INTEGER, src.substring(start,getCurrentPosition()), start);
+            return true;
+        }
         return false;
     }
 
@@ -72,7 +154,45 @@ public class CatScriptTokenizer {
         // TODO - implement rest of syntax scanning
         if (matchAndConsume('+')) {
             addToken(PLUS, getLastMatch(), start);
-        } else {
+        } else if (matchAndConsume('/')) {
+            addToken(SLASH, getLastMatch(), start);
+        }else if (matchAndConsume('(')) {
+            addToken(LEFT_PAREN, getLastMatch(), start);
+        }else if (matchAndConsume(')')) {
+            addToken(RIGHT_PAREN, getLastMatch(), start);
+        }else if (matchAndConsume('{')) {
+            addToken(LEFT_BRACE, getLastMatch(), start);
+        }else if (matchAndConsume('}')) {
+            addToken(RIGHT_BRACE, getLastMatch(), start);
+        }else if (matchAndConsume('[')) {
+            addToken(LEFT_BRACKET, getLastMatch(), start);
+        }else if (matchAndConsume(']')) {
+            addToken(RIGHT_BRACKET, getLastMatch(), start);
+        }else if (matchAndConsume(':')) {
+            addToken(COLON, getLastMatch(), start);
+        }else if (matchAndConsume(',')) {
+            addToken(COMMA, getLastMatch(), start);
+        }else if (matchAndConsume('.')) {
+            addToken(DOT, getLastMatch(), start);
+        }else if (matchAndConsume('-')) {
+            addToken(MINUS, getLastMatch(), start);
+        }else if (matchAndConsume('*')) {
+            addToken(STAR, getLastMatch(), start);
+        }else if (matchAndConsume('!','=')) {
+            addToken(BANG_EQUAL, getLastMatch(), start);
+        }else if (matchAndConsume('=','=')) {
+            addToken(EQUAL_EQUAL, getLastMatch(), start);
+        }else if (matchAndConsume('>','=')) {
+            addToken(GREATER_EQUAL, getLastMatch(), start);
+        }else if (matchAndConsume('<','=')) {
+            addToken(LESS_EQUAL, getLastMatch(), start);
+        }else if (matchAndConsume('=')) {
+            addToken(EQUAL, getLastMatch(), start);
+        }else if (matchAndConsume('<')) {
+            addToken(LESS, getLastMatch(), start);
+        }else if (matchAndConsume('>')) {
+            addToken(GREATER, getLastMatch(), start);
+        }else {
             addToken(ERROR, "<Unexpected Token: [" + takeChar() + "]>", start);
         }
     }
@@ -82,9 +202,12 @@ public class CatScriptTokenizer {
             char c = peek();
             if (c == ' ' || c == '\r' || c == '\t') {
                 position += 1;
+                lineOffset++;
                 continue;
             } else if (c == '\n') {
                 position += 1;
+                line++;
+                lineOffset = 0;
                 continue;
             }
             break;
@@ -119,6 +242,7 @@ public class CatScriptTokenizer {
     private char takeChar() {
         char c = src.charAt(getCurrentPosition());
         position++;
+        lineOffset++;
         return c;
     }
 
