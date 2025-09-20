@@ -6,6 +6,7 @@ import csci468.tokenizer.CatScriptTokenizer;
 import csci468.tokenizer.Token;
 import csci468.tokenizer.TokenType;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
@@ -94,11 +95,50 @@ public class CatScriptParser {
     //============================================================
 
     private Expression parseExpression() {
-        return parseAdditiveExpression();
+        return parseEqualityExpression();
+    }
+    private Expression parseEqualityExpression(){
+        Expression leftHandSide = parseComparisonExpression();
+        while (match(EQUAL_EQUAL,BANG_EQUAL)) {
+            EqualityExpression equalityExpression = new EqualityExpression();
+
+            Token operator = consumeToken();
+            equalityExpression.setOperator(operator);
+
+            equalityExpression.setLeftHandSide(leftHandSide);
+            equalityExpression.setStart(leftHandSide.getStart());
+
+            Expression rightHandSide = parseAdditiveExpression();
+            equalityExpression.setRightHandSide(rightHandSide);
+            equalityExpression.setEnd(rightHandSide.getEnd());
+
+            leftHandSide = equalityExpression;
+        }
+        return leftHandSide;
+    }
+
+    private Expression parseComparisonExpression(){
+        Expression leftHandSide = parseAdditiveExpression();
+        while (match(GREATER,GREATER_EQUAL, LESS,LESS_EQUAL)) {
+            ComparisonExpression comparisonExpression = new ComparisonExpression();
+
+            Token operator = consumeToken();
+            comparisonExpression.setOperator(operator);
+
+            comparisonExpression.setLeftHandSide(leftHandSide);
+            comparisonExpression.setStart(leftHandSide.getStart());
+
+            Expression rightHandSide = parseAdditiveExpression();
+            comparisonExpression.setRightHandSide(rightHandSide);
+            comparisonExpression.setEnd(rightHandSide.getEnd());
+
+            leftHandSide = comparisonExpression;
+        }
+        return leftHandSide;
     }
 
     private Expression parseAdditiveExpression() {
-        Expression leftHandSide = parseUnaryExpression();
+        Expression leftHandSide = parseFactorExpression();
         while (match(PLUS, MINUS)) {
             AdditiveExpression additiveExpression = new AdditiveExpression();
 
@@ -108,11 +148,30 @@ public class CatScriptParser {
             additiveExpression.setLeftHandSide(leftHandSide);
             additiveExpression.setStart(leftHandSide.getStart());
 
-            Expression rightHandSide = parseUnaryExpression();
+            Expression rightHandSide = parseFactorExpression();
             additiveExpression.setRightHandSide(rightHandSide);
             additiveExpression.setEnd(rightHandSide.getEnd());
 
             leftHandSide = additiveExpression;
+        }
+        return leftHandSide;
+    }
+    private Expression parseFactorExpression() {
+        Expression leftHandSide = parseUnaryExpression();
+        while (match(SLASH, STAR,PERCENT)) {
+            FactorExpression factorExpression = new FactorExpression();
+
+            Token operator = consumeToken();
+            factorExpression.setOperator(operator);
+
+            factorExpression.setLeftHandSide(leftHandSide);
+            factorExpression.setStart(leftHandSide.getStart());
+
+            Expression rightHandSide = parseUnaryExpression();
+            factorExpression.setRightHandSide(rightHandSide);
+            factorExpression.setEnd(rightHandSide.getEnd());
+
+            leftHandSide = factorExpression;
         }
         return leftHandSide;
     }
@@ -130,8 +189,35 @@ public class CatScriptParser {
 
             return unaryExpression;
         } else {
-            return parsePrimaryExpression();
+            return parseIndexExpression();
         }
+    }
+    //index_expression = primary_expression { '[' expression ']' }
+    private Expression parseIndexExpression(){
+        Expression primary = parsePrimaryExpression();
+        while (match(LEFT_BRACKET)) {
+            IndexExpression indexExpression = new IndexExpression();
+
+
+            indexExpression.setStart(consumeToken());
+
+            indexExpression.setExpression(primary);
+
+
+            Expression index = parseExpression();
+            indexExpression.setIndex(index);
+            if(matchAndConsume(RIGHT_BRACKET)) {
+                indexExpression.setEnd(lastToken());
+            }else{
+                SyntaxErrorExpression syntaxErrorExpression = new SyntaxErrorExpression();
+                syntaxErrorExpression.setToken(lastToken());
+                return syntaxErrorExpression;
+            }
+
+            primary = indexExpression;
+        }
+        return primary;
+
     }
 
     private Expression parsePrimaryExpression() {
@@ -140,12 +226,119 @@ public class CatScriptParser {
             IntegerLiteralExpression expr = new IntegerLiteralExpression();
             expr.setToken(token);
             expr.setValue(Integer.parseInt(token.getStringValue()));
+
             return expr;
-        } else {
-            SyntaxErrorExpression syntaxErrorExpression = new SyntaxErrorExpression();
-            syntaxErrorExpression.setToken(consumeToken());
-            return syntaxErrorExpression;
+        } else if (match(STRING)) {
+            Token token = consumeToken();
+            StringLiteralExpression expr = new StringLiteralExpression();
+            expr.setToken(token);
+            expr.setValue(token.getStringValue());
+            return expr;
+
+        } else if (match(LEFT_PAREN)) {
+
+            ParenthesizedExpression expr = new ParenthesizedExpression();
+            expr.setStart(consumeToken());
+            Expression exp = parseExpression();
+            expr.setExpression(exp);
+
+
+            if(match(RIGHT_PAREN)){
+                expr.setEnd(consumeToken());
+                return expr;
+            }else{
+                SyntaxErrorExpression syntaxErrorExpression = new SyntaxErrorExpression();
+                syntaxErrorExpression.setToken(lastToken());
+                return syntaxErrorExpression;
+            }
+        } else if (match(LEFT_BRACKET)) {
+
+            ListLiteralExpression expr = new ListLiteralExpression();
+            expr.setStart(consumeToken());
+            List<Expression> Values = new ArrayList<>();
+            if(match(RIGHT_BRACKET)){
+                expr.setEnd(consumeToken());
+                return expr;
+            }else {
+                Expression exp = parseExpression();
+                Values.add(exp);
+
+                while (matchAndConsume(COMMA)) {
+                    exp = parseExpression();
+                    Values.add(exp);
+                }
+
+
+                if (match(RIGHT_BRACKET)) {
+                    expr.setEnd(consumeToken());
+                    expr.setValues(Values);
+                    return expr;
+                } else {
+                    SyntaxErrorExpression syntaxErrorExpression = new SyntaxErrorExpression();
+                    syntaxErrorExpression.setToken(lastToken());
+                    return syntaxErrorExpression;
+                }
+            }
+        }else if (match(TRUE)) {
+            Token token = consumeToken();
+            BooleanLiteralExpression expr = new BooleanLiteralExpression();
+            expr.setToken(token);
+            expr.setValue(true);
+            return expr;
+        }else if (match(FALSE)) {
+            Token token = consumeToken();
+            BooleanLiteralExpression expr = new BooleanLiteralExpression();
+            expr.setToken(token);
+            expr.setValue(false);
+            return expr;
+        }else if (match(NULL)) {
+            Token token = consumeToken();
+            NullLiteralExpression expr = new NullLiteralExpression();
+            expr.setToken(token);
+
+            return expr;
+        }else if (match(IDENTIFIER)) {
+            Token token = consumeToken();
+            if(matchAndConsume(LEFT_PAREN)){
+                FunctionCallExpression expr = new FunctionCallExpression();
+                expr.setStart(token);
+                expr.setName(token.getStringValue());
+                List<Expression> arguments = new ArrayList<>();
+                if(match(RIGHT_PAREN)){
+                    expr.setEnd(consumeToken());
+                    expr.setArguments(arguments);
+                    return expr;
+                }else {
+
+                    Expression args = parseExpression();
+                    arguments.add(args);
+                    while(matchAndConsume(COMMA)){
+                        args=parseExpression();
+                        arguments.add(args);
+                    }
+                    if(match(RIGHT_PAREN)){
+                        expr.setArguments(arguments);
+                        expr.setEnd(consumeToken());
+                        return expr;
+                    }else{
+                        SyntaxErrorExpression syntaxErrorExpression = new SyntaxErrorExpression();
+                        syntaxErrorExpression.setToken(lastToken());
+                        return syntaxErrorExpression;
+                    }
+                }
+
+            } else {
+                IdentifierExpression expr = new IdentifierExpression();
+                expr.setToken(token);
+                expr.setName(token.getStringValue());
+                return expr;
+            }
+        }else {
+                SyntaxErrorExpression syntaxErrorExpression = new SyntaxErrorExpression();
+                syntaxErrorExpression.setToken(consumeToken());
+                return syntaxErrorExpression;
         }
+
     }
 
     public Token getCurrentToken() {

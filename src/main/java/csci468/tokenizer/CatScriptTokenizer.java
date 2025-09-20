@@ -178,6 +178,8 @@ public class CatScriptTokenizer {
             addToken(MINUS, getLastMatch(), start);
         }else if (matchAndConsume('*')) {
             addToken(STAR, getLastMatch(), start);
+        }else if (matchAndConsume('%')) {
+            addToken(PERCENT, getLastMatch(), start);
         }else if (matchAndConsume('!','=')) {
             addToken(BANG_EQUAL, getLastMatch(), start);
         }else if (matchAndConsume('=','=')) {
