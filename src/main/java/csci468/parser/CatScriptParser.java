@@ -81,13 +81,172 @@ public class CatScriptParser {
         }
         return parseStatement();
     }
-
+//function_declaration = 'function', IDENTIFIER, '(', parameter_list, ')' +
+//                       [ ':' + type_expression ], '{',  { statement },  '}';
     private FunctionDefinitionStatement parseFunctionDefinition() {
-        return null;
+        if(match(FUNCTION)){
+            FunctionDefinitionStatement functionDefinitionStatement = new FunctionDefinitionStatement();
+            functionDefinitionStatement.setStart(consumeToken());
+            Expression expr =  parseExpression();
+            require(IDENTIFIER, expr);
+            functionDefinitionStatement.setName(expr.toString());
+            expr= parseExpression();
+            require(LEFT_PAREN,expr);
+            //parameter_list = [ parameter, {',' parameter } ];
+            //
+            //parameter = IDENTIFIER [ , ':', type_expression ];
+            return null;
+
+        } else{
+            return null;
+        }
+
     }
 
     private Statement parseStatement() {
+        Statement statement = parseForStatement();
+        if (statement != null) {
+            return statement;
+        }
+        statement = parseWhileStatement();
+        if (statement != null) {
+            return statement;
+        }
+        statement = parseIfStatement();
+        if (statement != null) {
+            return statement;
+        }
+        statement = parsePrintStatement();
+        if (statement != null) {
+            return statement;
+        }
         return null;
+    }
+
+    private Statement parseForStatement() {
+        if(match(FOR)){
+            ForStatement forStatement = new ForStatement();
+            forStatement.setStart(consumeToken());
+            require(LEFT_PAREN,forStatement);
+            Token indentifier = require(IDENTIFIER, forStatement);
+            forStatement.setVariableName(indentifier.getStringValue());
+            require(IN, forStatement);
+            Expression expr = parseExpression();
+            forStatement.setExpression(expr);
+            require(RIGHT_PAREN,forStatement);
+            require(LEFT_BRACE,forStatement);
+            Statement statement = parseStatement();
+            List<Statement> statements = new LinkedList<>();
+            statements.add(statement);
+            while(hasMoreTokens() && statement != null){
+                statement = parseStatement();
+                if(statement != null){
+                    statements.add(statement);
+                }
+            }
+            forStatement.setBody(statements);
+            Token token = require(RIGHT_BRACE,forStatement);
+            forStatement.setEnd(token);
+            return forStatement;
+
+        }else{
+            return null;
+        }
+    }
+    //while_statement = 'while', '(', expression ')',
+    //                '{', { statement }, '}';
+    private Statement parseWhileStatement() {
+        if(match(WHILE)){
+            WhileStatement whileStatement = new WhileStatement();
+            whileStatement.setStart(consumeToken());
+            require(LEFT_PAREN,whileStatement);
+            Expression expr = parseExpression();
+            whileStatement.setExpression(expr);
+            require(RIGHT_PAREN,whileStatement);
+            require(LEFT_BRACE,whileStatement);
+            Statement statement = parseStatement();
+            List<Statement> statements = new LinkedList<>();
+            statements.add(statement);
+            while(hasMoreTokens() && statement != null){
+                statement = parseStatement();
+                if(statement != null){
+                    statements.add(statement);
+                }
+            }
+            whileStatement.setBody(statements);
+            Token token = require(RIGHT_BRACE,whileStatement);
+            whileStatement.setEnd(token);
+            return whileStatement;
+        }else{
+            return null;
+        }
+    }
+//if_statement = 'if', '(', expression, ')', '{',
+//                    { statement },
+//               '}' [ 'else', ( if_statement | '{', { statement }, '}' ) ];
+    private Statement parseIfStatement(){
+        if(match(IF)){
+            IfStatement ifStatement = new IfStatement();
+            ifStatement.setStart(consumeToken());
+            require(LEFT_PAREN,ifStatement);
+            Expression expr = parseExpression();
+            ifStatement.setExpression(expr);
+            require(RIGHT_PAREN,ifStatement);
+            require(LEFT_BRACE,ifStatement);
+            Statement statement = parseStatement();
+            List<Statement> statements = new LinkedList<>();
+            statements.add(statement);
+            while(hasMoreTokens() && statement != null){
+                statement = parseStatement();
+                if(statement != null){
+                    statements.add(statement);
+                }
+            }
+            ifStatement.setTrueStatements(statements);
+            require(RIGHT_BRACE,ifStatement);
+            if(matchAndConsume(ELSE)){
+                statements = new LinkedList<>();
+                if(match(IF)){
+                    Statement elseStatement = parseIfStatement();
+                    statements.add(elseStatement);
+                    ifStatement.setElseStatements(statements);
+                }else{
+                    require(LEFT_BRACE,ifStatement);
+                    statement = parseStatement();
+                    statements.add(statement);
+                    while(hasMoreTokens() && statement != null){
+                        statement = parseStatement();
+                        if(statement != null){
+                            statements.add(statement);
+                        }
+                    }
+                    ifStatement.setElseStatements(statements);
+                    Token token = require(RIGHT_BRACE,ifStatement);
+                    ifStatement.setEnd(token);
+                }
+            }else{
+                Token token =  require(RIGHT_BRACE,ifStatement);
+                ifStatement.setEnd(token);
+            }
+            return ifStatement;
+
+        }else{
+            return null;
+        }
+    }
+
+    private Statement parsePrintStatement() {
+        if(match(PRINT)){
+            PrintStatement printStatement = new PrintStatement();
+            printStatement.setStart(consumeToken());
+            require(LEFT_PAREN,printStatement);
+            Expression expr = parseExpression();
+            printStatement.setExpression(expr);
+            require(RIGHT_PAREN,printStatement);
+            return printStatement;
+        }else{
+            return null;
+        }
     }
 
      //============================================================
