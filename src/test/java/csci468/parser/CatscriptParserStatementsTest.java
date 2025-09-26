@@ -40,6 +40,14 @@ public class CatscriptParserStatementsTest extends CatscriptTestBase {
         assertEquals(1, ifStatement.getTrueStatements().size());
         assertEquals(0, ifStatement.getElseStatements().size());
     }
+    @Test
+    public void ifEmbeddedStatementParses() {
+        IfStatement ifStatement = parseStatement("if(x > 10){ print(x) } else if (x < 0){ print(x) print(x)} else { print(5) }", false);
+        assertNotNull(ifStatement);
+        assertInstanceOf(ComparisonExpression.class, ifStatement.getExpression());
+        assertEquals(1, ifStatement.getTrueStatements().size());
+        assertEquals(1, ifStatement.getElseStatements().size());
+    }
 
     @Test
     public void ifStatementWithElseParses() {

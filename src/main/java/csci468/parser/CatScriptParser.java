@@ -83,24 +83,63 @@ public class CatScriptParser {
     }
 //function_declaration = 'function', IDENTIFIER, '(', parameter_list, ')' +
 //                       [ ':' + type_expression ], '{',  { statement },  '}';
+
     private FunctionDefinitionStatement parseFunctionDefinition() {
         if(match(FUNCTION)){
             FunctionDefinitionStatement functionDefinitionStatement = new FunctionDefinitionStatement();
             functionDefinitionStatement.setStart(consumeToken());
-            Expression expr =  parseExpression();
-            require(IDENTIFIER, expr);
-            functionDefinitionStatement.setName(expr.toString());
-            expr= parseExpression();
-            require(LEFT_PAREN,expr);
+            Token funcName = require(IDENTIFIER, functionDefinitionStatement);
+
+            functionDefinitionStatement.setName(funcName.getStringValue());
+
+            require(LEFT_PAREN,functionDefinitionStatement);
+            Token identifier;
+            while(hasMoreTokens() && !match(RIGHT_PAREN)){
+                identifier= require(IDENTIFIER,functionDefinitionStatement);
+                if(matchAndConsume(COLON)){
+                    TypeLiteral expr = parseTypeLiteral();
+                    functionDefinitionStatement.addParameter(identifier.getStringValue(),expr);
+
+                }else if(!functionDefinitionStatement.hasErrors()){
+                    functionDefinitionStatement.addParameter(identifier.getStringValue());
+                }else{
+                    break;
+                }
+                if(!match(RIGHT_PAREN)){
+                    require(COMMA,functionDefinitionStatement);
+                }
+            }
+
+            require(RIGHT_PAREN,functionDefinitionStatement);
+            if(matchAndConsume(COLON)) {
+                TypeLiteral expr = parseTypeLiteral();
+                functionDefinitionStatement.setReturnType(expr);
+            }else{
+                functionDefinitionStatement.setReturnTypeToVoid();
+            }
+            require(LEFT_BRACE,functionDefinitionStatement);
+            List<Statement> statements = new LinkedList<>();
+            Statement statement = parseStatement();
+            if(statement != null) {
+                statements.add(statement);
+            }
+            while(hasMoreTokens() && statement != null){
+                statement = parseStatement();
+                if(statement != null) {
+                    statements.add(statement);
+                }
+            }
+            functionDefinitionStatement.setBody(statements);
+            Token end = require(RIGHT_BRACE, functionDefinitionStatement);
+            functionDefinitionStatement.setEnd(end);
             //parameter_list = [ parameter, {',' parameter } ];
             //
             //parameter = IDENTIFIER [ , ':', type_expression ];
-            return null;
+            return functionDefinitionStatement;
 
         } else{
             return null;
         }
-
     }
 
     private Statement parseStatement() {
@@ -120,7 +159,20 @@ public class CatScriptParser {
         if (statement != null) {
             return statement;
         }
-        return null;
+        statement = parseVarStatement();
+        if(statement != null){
+            return statement;
+        }
+        statement = parseFunctionCallOrAssignment();
+        if(statement != null){
+            return statement;
+        }
+        statement = parseRetrunStatement();
+        if(statement!= null){
+            return statement;
+        }
+
+        return new SyntaxErrorStatement(consumeToken());
     }
 
     private Statement parseForStatement() {
@@ -135,15 +187,18 @@ public class CatScriptParser {
             forStatement.setExpression(expr);
             require(RIGHT_PAREN,forStatement);
             require(LEFT_BRACE,forStatement);
-            Statement statement = parseStatement();
+            Statement statement;
             List<Statement> statements = new LinkedList<>();
-            statements.add(statement);
-            while(hasMoreTokens() && statement != null){
-                statement = parseStatement();
-                if(statement != null){
+
+            do{
+                if(!match(RIGHT_BRACE)) {
+                    statement = parseStatement();
+
                     statements.add(statement);
                 }
-            }
+
+
+            }while(hasMoreTokens() && !match(RIGHT_BRACE));
             forStatement.setBody(statements);
             Token token = require(RIGHT_BRACE,forStatement);
             forStatement.setEnd(token);
@@ -164,19 +219,25 @@ public class CatScriptParser {
             whileStatement.setExpression(expr);
             require(RIGHT_PAREN,whileStatement);
             require(LEFT_BRACE,whileStatement);
-            Statement statement = parseStatement();
+            Statement statement;
             List<Statement> statements = new LinkedList<>();
-            statements.add(statement);
-            while(hasMoreTokens() && statement != null){
-                statement = parseStatement();
-                if(statement != null){
+
+            do{
+                if(!match(RIGHT_BRACE)) {
+                    statement = parseStatement();
+
                     statements.add(statement);
                 }
-            }
+
+
+            }while(hasMoreTokens() && !match(RIGHT_BRACE));
             whileStatement.setBody(statements);
             Token token = require(RIGHT_BRACE,whileStatement);
+
             whileStatement.setEnd(token);
+
             return whileStatement;
+
         }else{
             return null;
         }
@@ -193,15 +254,18 @@ public class CatScriptParser {
             ifStatement.setExpression(expr);
             require(RIGHT_PAREN,ifStatement);
             require(LEFT_BRACE,ifStatement);
-            Statement statement = parseStatement();
+            Statement statement;
             List<Statement> statements = new LinkedList<>();
-            statements.add(statement);
-            while(hasMoreTokens() && statement != null){
-                statement = parseStatement();
-                if(statement != null){
+
+            do{
+                if(!match(RIGHT_BRACE)) {
+                    statement = parseStatement();
+
                     statements.add(statement);
                 }
-            }
+
+
+            }while(hasMoreTokens() && !match(RIGHT_BRACE));
             ifStatement.setTrueStatements(statements);
             require(RIGHT_BRACE,ifStatement);
             if(matchAndConsume(ELSE)){
@@ -212,14 +276,19 @@ public class CatScriptParser {
                     ifStatement.setElseStatements(statements);
                 }else{
                     require(LEFT_BRACE,ifStatement);
-                    statement = parseStatement();
-                    statements.add(statement);
-                    while(hasMoreTokens() && statement != null){
-                        statement = parseStatement();
-                        if(statement != null){
+
+
+                    statements = new LinkedList<>();
+
+                    do{
+                        if(!match(RIGHT_BRACE)&&hasMoreTokens()) {
+                            statement = parseStatement();
+
                             statements.add(statement);
                         }
-                    }
+
+
+                    }while(hasMoreTokens() && !match(RIGHT_BRACE));
                     ifStatement.setElseStatements(statements);
                     Token token = require(RIGHT_BRACE,ifStatement);
                     ifStatement.setEnd(token);
@@ -242,16 +311,176 @@ public class CatScriptParser {
             require(LEFT_PAREN,printStatement);
             Expression expr = parseExpression();
             printStatement.setExpression(expr);
-            require(RIGHT_PAREN,printStatement);
+            Token end = require(RIGHT_PAREN,printStatement);
+            printStatement.setEnd(end);
             return printStatement;
         }else{
             return null;
         }
     }
 
+    private Statement parseVarStatement() {
+        if(match(VAR)){
+            VariableStatement variableStatement = new VariableStatement();
+            variableStatement.setStart(consumeToken());
+            Token identifier = require(IDENTIFIER, variableStatement);
+            variableStatement.setVariableName(identifier.getStringValue());
+            if(matchAndConsume(COLON)){
+                TypeLiteral type = parseTypeLiteral();
+                variableStatement.setExplicitType(type.getType());
+            }
+            require(EQUAL, variableStatement);
+            Expression expr = parseExpression();
+            variableStatement.setExpression(expr);
+            variableStatement.setEnd(expr.getEnd());
+            return variableStatement;
+        }else{
+            return null;
+        }
+    }
+    private Statement parseRetrunStatement(){
+        if(match(RETURN)){
+            ReturnStatement returnStatement = new ReturnStatement();
+            Token start = getCurrentToken();
+            returnStatement.setStart(consumeToken());
+            Expression expr = parseExpression();
+            returnStatement.setExpression(expr);
+            if(expr != null){
+                returnStatement.setEnd(expr.getEnd());
+            }else{
+                returnStatement.setEnd(start);
+            }
+            return returnStatement;
+        }else{
+            return null;
+        }
+    }
+
+    //function_call = IDENTIFIER, '(', argument_list , ')'
+    //assignment_statement = IDENTIFIER, '=', expression;
+    private Statement parseFunctionCallOrAssignment(){
+        if(match(IDENTIFIER)) {
+            Token start = consumeToken();
+
+            if (match(LEFT_PAREN)) {
+                FunctionCallStatement functionCallStatement = new FunctionCallStatement();
+                FunctionCallExpression expr = new FunctionCallExpression();
+                require(LEFT_PAREN,expr);
+                expr.setStart(start);
+                expr.setName(start.getStringValue());
+                List<Expression> arguments = new ArrayList<>();
+                if (match(RIGHT_PAREN)) {
+                    expr.setEnd(consumeToken());
+                    expr.setArguments(arguments);
+
+                } else {
+
+                    Expression args = parseExpression();
+                    if(args != null){
+                        arguments.add(args);
+                    }
+
+                    while (hasMoreTokens() && args!=null) {
+                        if(!match(RIGHT_PAREN)) {
+                            require(COMMA, expr);
+
+                            args = parseExpression();
+                            if (args != null) {
+                                arguments.add(args);
+                            }
+                        }else{
+                            break;
+                        }
+
+                    }
+                    expr.setArguments(arguments);
+                    expr.setEnd(consumeToken());
+                    require(RIGHT_PAREN,expr);
+
+
+
+                }
+                functionCallStatement.setStart(expr.getStart());
+
+                functionCallStatement.setExpression(expr);
+                functionCallStatement.setEnd(expr.getEnd());
+                return functionCallStatement;
+            }else{
+
+
+                if(matchAndConsume(LEFT_BRACKET)){
+                    IndexAssignmentStatement indexAssignmentStatement = new IndexAssignmentStatement();
+                    indexAssignmentStatement.setStart(start);
+                    indexAssignmentStatement.setVariableName(start);
+                    Expression expr = parseExpression();
+                    indexAssignmentStatement.setIndex(expr);
+                    require(RIGHT_BRACKET,indexAssignmentStatement);
+                    require(EQUAL,indexAssignmentStatement);
+                    expr= parseExpression();
+                    indexAssignmentStatement.setValue(expr);
+                    indexAssignmentStatement.setEnd(expr.getEnd());
+                    return indexAssignmentStatement;
+
+                }else if(matchAndConsume(EQUAL)){
+                    AssignmentStatement assignmentStatement = new AssignmentStatement();
+                    assignmentStatement.setStart(start);
+                    assignmentStatement.setVariableName(start.getStringValue());
+
+                    Expression expr = parseExpression();
+                    assignmentStatement.setExpression(expr);
+                    assignmentStatement.setEnd(expr.getEnd());
+                    return assignmentStatement;
+                }
+            }
+            
+        
+        }else{
+            return null;
+        }
+        return null;
+    }
+
      //============================================================
     //  Expressions
     //============================================================
+
+    private TypeLiteral parseTypeLiteral(){
+
+            TypeLiteral typeLiteral = new TypeLiteral();
+            Token type = require(IDENTIFIER,typeLiteral);
+
+            if("int".equals(type.getStringValue())){
+                typeLiteral.setType(CatscriptType.INT);
+                typeLiteral.setToken(type);
+            }else if("string".equals(type.getStringValue())){
+                typeLiteral.setType(CatscriptType.STRING);
+                typeLiteral.setToken(type);
+            }else if("bool".equals(type.getStringValue())){
+                typeLiteral.setType(CatscriptType.BOOLEAN);
+                typeLiteral.setToken(type);
+            }else if("list".equals(type.getStringValue())){
+                if(matchAndConsume(LESS)) {
+                    TypeLiteral listType = parseTypeLiteral();
+                    CatscriptType catscriptType = listType.getType().getListType();
+                    require(GREATER,typeLiteral);
+                    typeLiteral.setType(catscriptType);
+                }else{
+                    typeLiteral.setType(CatscriptType.OBJECT.getListType());
+                }
+
+
+                typeLiteral.setToken(type);
+            }else if("object".equals(type.getStringValue())){
+                typeLiteral.setType(CatscriptType.OBJECT);
+                typeLiteral.setToken(type);
+            }else{
+                typeLiteral.setType(CatscriptType.OBJECT);
+                typeLiteral.setToken(type);
+                typeLiteral.addError(ParseErrorKind.BAD_TYPE_NAME,type);
+            }
+            return typeLiteral;
+
+    }
 
     private Expression parseExpression() {
         return parseEqualityExpression();
@@ -379,6 +608,9 @@ public class CatScriptParser {
 
     }
 
+
+
+
     private Expression parsePrimaryExpression() {
         if (match(INTEGER)) {
             Token token = consumeToken();
@@ -487,6 +719,7 @@ public class CatScriptParser {
                 }
 
             } else {
+
                 IdentifierExpression expr = new IdentifierExpression();
                 expr.setToken(token);
                 expr.setName(token.getStringValue());

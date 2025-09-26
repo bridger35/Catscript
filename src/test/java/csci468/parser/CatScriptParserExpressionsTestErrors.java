@@ -31,7 +31,7 @@ public class CatScriptParserExpressionsTestErrors extends CatscriptTestBase {
 
     @Test
     public void unterminatedListLiteralCaught() {
-        Expression expr = parseExpression("[1, 2", false);
+        Expression expr = parseExpression("[1,, 2", false);
         assertTrue(expr.hasError(ParseErrorKind.UNEXPECTED_TOKEN));
     }
 }
