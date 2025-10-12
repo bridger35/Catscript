@@ -6,6 +6,8 @@ import csci468.eval.ReturnException;
 import csci468.parser.*;
 import csci468.parser.expressions.Expression;
 
+import java.util.List;
+
 public class ReturnStatement extends Statement {
     private Expression expression;
 
@@ -21,6 +23,17 @@ public class ReturnStatement extends Statement {
         // TODO implement - recurse up the parent hierarchy and find a FunctionDefinitionStatement
         //  use the `instanceof` operator in java
         //  if there are none, return null
+        ParseElement pointer = getParent();
+
+        while( pointer != null && !(pointer instanceof FunctionDefinitionStatement)){
+            pointer = pointer.getParent();
+        }
+        if(pointer instanceof FunctionDefinitionStatement){
+            FunctionDefinitionStatement func = (FunctionDefinitionStatement) pointer;
+            return func;
+        }
+
+
         return null;
     }
 
@@ -30,9 +43,31 @@ public class ReturnStatement extends Statement {
         FunctionDefinitionStatement function = getFunctionDefinitionStatement();
         if (function == null) {
             //TODO: add error
+            addError(ParseErrorKind.UNEXPECTED_TOKEN);
         } else {
             // TODO - if there is an expression associated with this return statement
             //  ensure it is compatible with function.getReturnType() or add ParseErrorKind.INCOMPATIBLE_TYPES error
+            if(expression != null){
+                expression.validate(symbolTable);
+                CatscriptType exprType;
+                CatscriptType returnType;
+                if(expression.getType() instanceof CatscriptType.ListType){
+                    exprType = ((CatscriptType.ListType) expression.getType()).getComponentType();
+                }else{
+                     exprType = expression.getType();
+                }
+                if(function.getReturnType() instanceof CatscriptType.ListType){
+                    returnType = ((CatscriptType.ListType) expression.getType()).getComponentType();
+                }else{
+                    returnType = function.getReturnType();
+                }
+
+                if(!returnType.isAssignableFrom(exprType)){
+                    addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                }
+            }else if(function.getReturnType() != CatscriptType.VOID){
+                addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+            }
         }
     }
 

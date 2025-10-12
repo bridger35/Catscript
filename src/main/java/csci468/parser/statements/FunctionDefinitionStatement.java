@@ -97,7 +97,20 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
 
     protected boolean validateReturnCoverage(List<Statement> statements) {
         // TODO - implement return coverage checking
-        return true;
+
+        if(statements.getLast() instanceof ReturnStatement){
+            return true;
+        }
+        if(statements.getLast() instanceof IfStatement){
+            Boolean trueStmts = validateReturnCoverage(((IfStatement) statements.getLast()).getTrueStatements());
+            Boolean elseStmts = validateReturnCoverage(((IfStatement) statements.getLast()).getElseStatements());
+            return trueStmts & elseStmts;
+        }
+        if(statements.getLast() instanceof WhileStatement){
+            return validateReturnCoverage(((WhileStatement) statements.getLast()).getBody());
+        }
+
+        return false;
     }
 
     public Object invoke(CatscriptRuntime runtime, List<Object> args) {

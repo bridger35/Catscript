@@ -48,6 +48,14 @@ public class UnaryExpression extends Expression {
         //TODO: validate rightHandSide
         //TODO: Ensure if isNot() that rightHandSide is Boolean
         //TODO: Ensure if isMinus() that rightHandSide is INT
+        rightHandSide.validate(symbolTable);
+        if(isNot() && !rightHandSide.getType().equals(CatscriptType.BOOLEAN)){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
+        if(isMinus() && !rightHandSide.getType().equals(CatscriptType.INT)){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
+
     }
 
     @Override

@@ -23,6 +23,7 @@ public class PrintStatement extends Statement {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: validate expression
+        expression.validate(symbolTable);
     }
 
     //==============================================================

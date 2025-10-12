@@ -54,6 +54,8 @@ public class EqualityExpression extends Expression {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: Validate leftHandSide and rightHandSide
+        leftHandSide.validate(symbolTable);
+        rightHandSide.validate(symbolTable);
     }
 
     @Override

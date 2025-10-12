@@ -24,6 +24,7 @@ public class FunctionCallStatement extends Statement {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: validate expression
+        expression.validate(symbolTable);
     }
 
     public String getName() {

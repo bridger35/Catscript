@@ -119,14 +119,16 @@ public class CatScriptParser {
             }
             require(LEFT_BRACE,functionDefinitionStatement);
             List<Statement> statements = new LinkedList<>();
-            Statement statement = parseStatement();
-            if(statement != null) {
-                statements.add(statement);
-            }
-            while(hasMoreTokens() && statement != null){
-                statement = parseStatement();
-                if(statement != null) {
+            if(!match(RIGHT_BRACE)) {
+                Statement statement = parseStatement();
+                if (statement != null) {
                     statements.add(statement);
+                }
+                while (hasMoreTokens() && statement != null && !match(RIGHT_BRACE)) {
+                    statement = parseStatement();
+                    if (statement != null) {
+                        statements.add(statement);
+                    }
                 }
             }
             functionDefinitionStatement.setBody(statements);
@@ -267,7 +269,7 @@ public class CatScriptParser {
 
             }while(hasMoreTokens() && !match(RIGHT_BRACE));
             ifStatement.setTrueStatements(statements);
-            require(RIGHT_BRACE,ifStatement);
+            Token token =  require(RIGHT_BRACE,ifStatement);
             if(matchAndConsume(ELSE)){
                 statements = new LinkedList<>();
                 if(match(IF)){
@@ -290,11 +292,11 @@ public class CatScriptParser {
 
                     }while(hasMoreTokens() && !match(RIGHT_BRACE));
                     ifStatement.setElseStatements(statements);
-                    Token token = require(RIGHT_BRACE,ifStatement);
-                    ifStatement.setEnd(token);
+                    Token end = require(RIGHT_BRACE,ifStatement);
+                    ifStatement.setEnd(end);
                 }
             }else{
-                Token token =  require(RIGHT_BRACE,ifStatement);
+
                 ifStatement.setEnd(token);
             }
             return ifStatement;
@@ -325,9 +327,44 @@ public class CatScriptParser {
             variableStatement.setStart(consumeToken());
             Token identifier = require(IDENTIFIER, variableStatement);
             variableStatement.setVariableName(identifier.getStringValue());
+
             if(matchAndConsume(COLON)){
-                TypeLiteral type = parseTypeLiteral();
-                variableStatement.setExplicitType(type.getType());
+
+                TypeLiteral typeLiteral = new TypeLiteral();
+                Token type = require(IDENTIFIER,typeLiteral);
+
+                if("int".equals(type.getStringValue())){
+                    typeLiteral.setType(CatscriptType.INT);
+                    typeLiteral.setToken(type);
+                }else if("string".equals(type.getStringValue())){
+                    typeLiteral.setType(CatscriptType.STRING);
+                    typeLiteral.setToken(type);
+                }else if("bool".equals(type.getStringValue())){
+                    typeLiteral.setType(CatscriptType.BOOLEAN);
+                    typeLiteral.setToken(type);
+                }else if("list".equals(type.getStringValue())){
+                    if(matchAndConsume(LESS)) {
+                        TypeLiteral listType = parseTypeLiteral();
+                        CatscriptType catscriptType = listType.getType().getListType();
+                        require(GREATER,typeLiteral);
+                        typeLiteral.setType(catscriptType);
+                    }else{
+                        typeLiteral.setType(CatscriptType.OBJECT);
+                    }
+
+
+                    typeLiteral.setToken(type);
+                }else if("object".equals(type.getStringValue())){
+                    typeLiteral.setType(CatscriptType.OBJECT);
+                    typeLiteral.setToken(type);
+                }else{
+                    typeLiteral.setType(CatscriptType.OBJECT);
+                    typeLiteral.setToken(type);
+                    variableStatement.addError(ParseErrorKind.BAD_TYPE_NAME);
+                }
+
+                variableStatement.setExplicitType(typeLiteral.getType());
+
             }
             require(EQUAL, variableStatement);
             Expression expr = parseExpression();
@@ -343,9 +380,9 @@ public class CatScriptParser {
             ReturnStatement returnStatement = new ReturnStatement();
             Token start = getCurrentToken();
             returnStatement.setStart(consumeToken());
-            Expression expr = parseExpression();
-            returnStatement.setExpression(expr);
-            if(expr != null){
+            if(!match(RIGHT_BRACE)){
+                Expression expr = parseExpression();
+                returnStatement.setExpression(expr);
                 returnStatement.setEnd(expr.getEnd());
             }else{
                 returnStatement.setEnd(start);
@@ -380,7 +417,7 @@ public class CatScriptParser {
                         arguments.add(args);
                     }
 
-                    while (hasMoreTokens() && args!=null) {
+                    while (hasMoreTokens() && !match(RIGHT_PAREN)) {
                         if(!match(RIGHT_PAREN)) {
                             require(COMMA, expr);
 
@@ -394,8 +431,9 @@ public class CatScriptParser {
 
                     }
                     expr.setArguments(arguments);
-                    expr.setEnd(consumeToken());
-                    require(RIGHT_PAREN,expr);
+                    Token end = require(RIGHT_PAREN,expr);;
+                    expr.setEnd(end);
+
 
 
 
@@ -465,7 +503,7 @@ public class CatScriptParser {
                     require(GREATER,typeLiteral);
                     typeLiteral.setType(catscriptType);
                 }else{
-                    typeLiteral.setType(CatscriptType.OBJECT.getListType());
+                    typeLiteral.setType(CatscriptType.OBJECT);
                 }
 
 
@@ -476,7 +514,7 @@ public class CatScriptParser {
             }else{
                 typeLiteral.setType(CatscriptType.OBJECT);
                 typeLiteral.setToken(type);
-                typeLiteral.addError(ParseErrorKind.BAD_TYPE_NAME,type);
+                typeLiteral.addError(ParseErrorKind.BAD_TYPE_NAME);
             }
             return typeLiteral;
 
@@ -617,7 +655,6 @@ public class CatScriptParser {
             IntegerLiteralExpression expr = new IntegerLiteralExpression();
             expr.setToken(token);
             expr.setValue(Integer.parseInt(token.getStringValue()));
-
             return expr;
         } else if (match(STRING)) {
             Token token = consumeToken();

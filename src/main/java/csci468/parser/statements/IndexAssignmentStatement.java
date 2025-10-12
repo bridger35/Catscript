@@ -47,10 +47,25 @@ public class IndexAssignmentStatement extends Statement {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: Ensure index and value are validated
+        index.validate(symbolTable);
+        value.validate(symbolTable);
         //TODO: Ensure variable name is in symbolTable
+        if(!symbolTable.hasSymbol(variable.getStringValue())){
+            addError(ParseErrorKind.UNKNOWN_NAME);
+        }
         //TODO: Ensure types of CatscriptType.INT and index.getType are compatible
+        if(index.getType() != CatscriptType.INT){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
         //TODO: Ensure type of variable name is a listType
+        if(!(symbolTable.getSymbolType(variable.getStringValue()) instanceof CatscriptType.ListType)){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
         //TODO: Ensure list component type is compatible with the value type
+
+        if(!(symbolTable.getSymbolType(variable.getStringValue()).isAssignableFrom(value.getType().getListType()))){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
    }
 
     @Override

@@ -40,7 +40,10 @@ public class CatscriptType {
 
     // TODO - lazily initialize the list type
     public CatscriptType getListType() {
-       return new ListType(this);
+        if(listType == null) {
+            listType = new ListType(this);
+        }
+        return listType;
     }
 
     @Override

@@ -49,9 +49,22 @@ public class ForStatement extends Statement {
     public void validate(SymbolTable symbolTable) {
         symbolTable.pushScope();
         //TODO: Ensure variableName not already in symbolTable
+        if (symbolTable.hasSymbol(variableName)) {
+            addError(ParseErrorKind.DUPLICATE_NAME, variableName);
+        }
         //TODO: Ensure expression type is a listType
+        expression.validate(symbolTable);
+        if(!(expression.getType() instanceof CatscriptType.ListType)){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }else{
+            symbolTable.registerSymbol(variableName, ((CatscriptType.ListType) expression.getType()).getComponentType());
+        }
         //TODO: Register variable component type in symbol table
+
         //TODO: Validate statements in body
+        for(Statement statement : body){
+            statement.validate(symbolTable);
+        }
         symbolTable.popScope();
     }
 

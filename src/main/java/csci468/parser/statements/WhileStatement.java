@@ -37,9 +37,18 @@ public class WhileStatement extends Statement {
 
     @Override
     public void validate(SymbolTable symbolTable) {
+        symbolTable.pushScope();
         //TODO: Implement proper scoping (See ForStatement for help)
         //TODO: Ensure type of expression is Boolean
+        expression.validate(symbolTable);
+        if(expression.getType() != CatscriptType.BOOLEAN){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
         //TODO: Validate statements in body
+        for(Statement statement : body){
+            statement.validate(symbolTable);
+        }
+        symbolTable.popScope();
     }
 
 

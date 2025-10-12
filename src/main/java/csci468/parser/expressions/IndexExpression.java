@@ -37,8 +37,16 @@ public class IndexExpression extends Expression {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: Validate expression and index
+        expression.validate(symbolTable);
+        index.validate(symbolTable);
         //TODO: Ensure index type equals CatscriptType.INT
+        if(index.getType() != CatscriptType.INT){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
         //TODO: Ensure expression is an instance of listType
+        if(!(expression.getType() instanceof CatscriptType.ListType)){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
     }
 
     @Override

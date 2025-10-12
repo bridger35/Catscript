@@ -65,7 +65,15 @@ public class ComparisonExpression extends Expression {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: validate leftHandSide and rightHandSide
+        leftHandSide.validate(symbolTable);
+        rightHandSide.validate(symbolTable);
         //TODO: Ensure leftHandSide and rightHandSide are of type INT
+        if(leftHandSide.getType() != CatscriptType.INT ){
+            leftHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
+        if(rightHandSide.getType() != CatscriptType.INT){
+            rightHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
     }
 
     @Override

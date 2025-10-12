@@ -29,7 +29,12 @@ public class ListLiteralExpression extends Expression {
         }
         if (!values.isEmpty()) {
             CatscriptType type1 = values.getFirst().getType();
-            // TODO - generalize this looking at all objects in list
+            for(Expression expr : values){
+                if(type1 != expr.getType()){
+                    type1 = CatscriptType.OBJECT;
+                    break;
+                }
+            }
             type = type1.getListType();
         } else {
             type = CatscriptType.OBJECT.getListType();

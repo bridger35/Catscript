@@ -40,8 +40,22 @@ public class AssignmentStatement extends Statement {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: Ensure variable type is not null
+        type = symbolTable.getSymbolType(variableName);
+        expression.validate(symbolTable);
+        if(type == null){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
         //TODO: set global
+        if(isGlobal()){
+            global = true;
+        }else{
+            global = false;
+        }
         //TODO: Ensure expression type is compatible with variable type
+        if(!type.isAssignableFrom(expression.getType())){
+            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+        }
+
     }
 
     //==============================================================

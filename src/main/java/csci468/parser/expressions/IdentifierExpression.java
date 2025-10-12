@@ -26,6 +26,12 @@ public class IdentifierExpression extends Expression {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: Ensure type is not null and set type
+        type = symbolTable.getSymbolType(name);
+        if(type == null){
+            addError(ParseErrorKind.UNKNOWN_NAME,name);
+        }
+
+
     }
 
     //==============================================================

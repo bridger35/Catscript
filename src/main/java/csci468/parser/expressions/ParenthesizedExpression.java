@@ -20,6 +20,7 @@ public class ParenthesizedExpression extends Expression {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: Validate expression
+        expression.validate(symbolTable);
     }
 
     @Override

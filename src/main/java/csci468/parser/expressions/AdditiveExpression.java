@@ -55,7 +55,23 @@ public class AdditiveExpression extends Expression {
     @Override
     public void validate(SymbolTable symbolTable) {
         //TODO: validate leftHandSide and rightHandSide
+        leftHandSide.validate(symbolTable);
+        rightHandSide.validate(symbolTable);
         //TODO: Handel Strings
+        if(leftHandSide.getType() == CatscriptType.STRING || rightHandSide.getType() == CatscriptType.STRING){
+            if(leftHandSide.getType() != CatscriptType.STRING){
+                if(leftHandSide.getType() != CatscriptType.INT) {
+                    leftHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                }
+            }else if(rightHandSide.getType() != CatscriptType.STRING){
+                if(rightHandSide.getType() != CatscriptType.INT) {
+                    rightHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                }
+            }
+            type = CatscriptType.STRING;
+        }else{
+            type = CatscriptType.INT;
+        }
 
         if (getType().equals(CatscriptType.INT)) {
             if (!leftHandSide.getType().equals(CatscriptType.INT)) {
