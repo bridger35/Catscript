@@ -45,31 +45,37 @@ public class FunctionCallExpression extends Expression {
     public void validate(SymbolTable symbolTable) {
         //TODO: Ensure symbol type is not null, If symbol type is of function type
         // set this.type and this.functionType, else ensure error
-        CatscriptType symbolType = symbolTable.getSymbolType(name);
-        if(symbolType == null){
-            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
-        }
-        if(symbolType instanceof CatscriptFunctionType){
-            this.type = ((CatscriptFunctionType) symbolType).getReturnType();
-            CatscriptFunctionType funcType = new CatscriptFunctionType(((CatscriptFunctionType) symbolType).getParameterTypes(),((CatscriptFunctionType) symbolType).getReturnType()    );
-            this.functionType = funcType;
-        }else{
-            addError(ParseErrorKind.INCOMPATIBLE_TYPES);
-        }
-        //TODO: If symbol type is of function type ensure that arguments match parameters
-        if(symbolType instanceof CatscriptFunctionType){
-            if(this.functionType.getParameterTypes().size() != ((CatscriptFunctionType) symbolType).getParameterTypes().size()){
-                addError(ParseErrorKind.ARG_MISMATCH);
+        if(symbolTable.hasSymbol(name)) {
+            CatscriptType symbolType = symbolTable.getSymbolType(name);
+            if (symbolType == null) {
+                addError(ParseErrorKind.INCOMPATIBLE_TYPES);
             }
-            int i = 0;
-            List<CatscriptType> parameterTypes = getFunctionType().getParameterTypes();
-            for(Expression arg : arguments){
-                arg.validate(symbolTable);
-                if(arg.getType() != parameterTypes.get(i)){
-                    arg.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+            if (symbolType instanceof CatscriptFunctionType) {
+                this.type = ((CatscriptFunctionType) symbolType).getReturnType();
+                CatscriptFunctionType funcType = new CatscriptFunctionType(((CatscriptFunctionType) symbolType).getParameterTypes(), ((CatscriptFunctionType) symbolType).getReturnType());
+                this.functionType = funcType;
+            } else {
+                addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+            }
+
+            //TODO: If symbol type is of function type ensure that arguments match parameters
+            if (symbolType instanceof CatscriptFunctionType) {
+                if (arguments.size() != ((CatscriptFunctionType) symbolType).getParameterTypes().size()) {
+                    addError(ParseErrorKind.ARG_MISMATCH);
+                }else {
+                    int i = 0;
+                    List<CatscriptType> parameterTypes = getFunctionType().getParameterTypes();
+                    for (Expression arg : arguments) {
+                        arg.validate(symbolTable);
+                        if (arg.getType() != parameterTypes.get(i)) {
+                            arg.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                        }
+                        i++;
+                    }
                 }
-                i++;
             }
+        }else{
+            addError(ParseErrorKind.UNKNOWN_NAME,name);
         }
         //TODO: If symbol type is of function type validate each argument and ensure
         // parameterType is compatible with argument type.

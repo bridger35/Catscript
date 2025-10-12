@@ -100,14 +100,30 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
 
         if(statements.getLast() instanceof ReturnStatement){
             return true;
-        }
-        if(statements.getLast() instanceof IfStatement){
-            Boolean trueStmts = validateReturnCoverage(((IfStatement) statements.getLast()).getTrueStatements());
-            Boolean elseStmts = validateReturnCoverage(((IfStatement) statements.getLast()).getElseStatements());
-            return trueStmts & elseStmts;
-        }
-        if(statements.getLast() instanceof WhileStatement){
-            return validateReturnCoverage(((WhileStatement) statements.getLast()).getBody());
+        }else {
+            if (statements.getLast() instanceof IfStatement) {
+                Boolean trueStmts;
+                Boolean elseStmts;
+                if(((IfStatement) statements.getLast()).getElseStatements().size() != 0) {
+                    elseStmts = validateReturnCoverage(((IfStatement) statements.getLast()).getElseStatements());
+                }else{
+                    elseStmts= false;
+                }
+                if(((IfStatement) statements.getLast()).getTrueStatements().size() != 0){
+                    trueStmts = validateReturnCoverage(((IfStatement) statements.getLast()).getTrueStatements());
+                }else{
+                    trueStmts = false;
+                }
+                return trueStmts & elseStmts;
+            }else if (statements.getLast() instanceof WhileStatement) {
+                return validateReturnCoverage(((WhileStatement) statements.getLast()).getBody());
+            }else{
+                for(Statement stmts : statements){
+                    if(stmts instanceof ReturnStatement){
+                        return false;
+                    }
+                }
+            }
         }
 
         return false;

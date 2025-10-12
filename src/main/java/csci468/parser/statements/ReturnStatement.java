@@ -43,7 +43,7 @@ public class ReturnStatement extends Statement {
         FunctionDefinitionStatement function = getFunctionDefinitionStatement();
         if (function == null) {
             //TODO: add error
-            addError(ParseErrorKind.UNEXPECTED_TOKEN);
+            addError(ParseErrorKind.INVALID_RETURN_STATEMENT);
         } else {
             // TODO - if there is an expression associated with this return statement
             //  ensure it is compatible with function.getReturnType() or add ParseErrorKind.INCOMPATIBLE_TYPES error
