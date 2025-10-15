@@ -503,7 +503,7 @@ public class CatScriptParser {
                     require(GREATER,typeLiteral);
                     typeLiteral.setType(catscriptType);
                 }else{
-                    typeLiteral.setType(CatscriptType.OBJECT);
+                    typeLiteral.setType(CatscriptType.OBJECT.getListType());
                 }
 
 

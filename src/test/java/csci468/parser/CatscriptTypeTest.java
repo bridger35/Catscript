@@ -30,7 +30,7 @@ public class CatscriptTypeTest extends CatscriptTestBase {
     @Test
     public void listLiteralTypeInference() {
         FunctionDefinitionStatement funDefStmt = parseStatement("function foo() : list {return [1, 2, 3]}");
-        assertEquals(CatscriptType.OBJECT, funDefStmt.getReturnType());
+        assertEquals(CatscriptType.OBJECT.getListType(), funDefStmt.getReturnType());
     }
 
     @Test

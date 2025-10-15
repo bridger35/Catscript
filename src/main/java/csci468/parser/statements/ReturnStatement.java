@@ -49,18 +49,12 @@ public class ReturnStatement extends Statement {
             //  ensure it is compatible with function.getReturnType() or add ParseErrorKind.INCOMPATIBLE_TYPES error
             if(expression != null){
                 expression.validate(symbolTable);
-                CatscriptType exprType;
-                CatscriptType returnType;
-                if(expression.getType() instanceof CatscriptType.ListType){
-                    exprType = ((CatscriptType.ListType) expression.getType()).getComponentType();
-                }else{
-                     exprType = expression.getType();
-                }
-                if(function.getReturnType() instanceof CatscriptType.ListType){
-                    returnType = ((CatscriptType.ListType) expression.getType()).getComponentType();
-                }else{
-                    returnType = function.getReturnType();
-                }
+
+                CatscriptType returnType = function.getReturnType();
+
+                CatscriptType exprType = expression.getType();
+
+
 
                 if(!returnType.isAssignableFrom(exprType)){
                     addError(ParseErrorKind.INCOMPATIBLE_TYPES);
