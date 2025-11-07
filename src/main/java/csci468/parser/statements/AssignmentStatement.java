@@ -70,7 +70,8 @@ public class AssignmentStatement extends Statement {
     //==============================================================
     @Override
     public void execute(CatscriptRuntime runtime) {
-        super.execute(runtime);
+        Object exp = expression.evaluate(runtime);
+        runtime.setValue(variableName,exp);
     }
 
     @Override

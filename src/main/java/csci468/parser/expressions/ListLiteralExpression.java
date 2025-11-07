@@ -6,6 +6,7 @@ import csci468.eval.ExpandoArray;
 import csci468.parser.CatscriptType;
 import csci468.parser.SymbolTable;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -52,7 +53,36 @@ public class ListLiteralExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-       return super.evaluate(runtime);
+
+        if(getType().toString().contains("int")){
+            List<Integer> list = new ArrayList<>();
+            for(Expression exp : values){
+                list.add((Integer) exp.evaluate(runtime));
+            }
+            return list;
+        }
+        if(getType().toString().contains("string")){
+            List<String> list= new ArrayList<>();
+            for(Expression exp : values){
+                list.add((String) exp.evaluate(runtime));
+            }
+            return list;
+        }
+        if(getType().toString().contains("bool")){
+            List<Boolean> list= new ArrayList<>();
+            for(Expression exp : values){
+                list.add((Boolean) exp.evaluate(runtime));
+            }
+            return list;
+        }
+        if(getType().toString().contains("object")){
+            List<Object> list= new ArrayList<>();
+            for(Expression exp : values){
+                list.add(exp.evaluate(runtime));
+            }
+            return list;
+        }
+        return super.evaluate(runtime);
     }
 
     @Override

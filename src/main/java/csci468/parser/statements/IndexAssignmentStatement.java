@@ -71,7 +71,18 @@ public class IndexAssignmentStatement extends Statement {
 
     @Override
     public void execute(CatscriptRuntime runtime) {
-       super.execute(runtime);
+       Object val = value.evaluate(runtime);
+       Integer ind = (Integer) index.evaluate(runtime);
+       List list = (List) runtime.getValue(getVariableName());
+       if(ind+1 < list.size()) {
+           list.set(ind, val);
+       }else{
+           while(ind+1 > list.size()){
+               list.add(0);
+           }
+           list.set(ind,val);
+       }
+       runtime.setValue(getVariableName(),list);
     }
 
     @Override

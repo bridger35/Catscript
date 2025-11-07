@@ -70,7 +70,22 @@ public class IfStatement extends Statement {
     //==============================================================
     @Override
     public void execute(CatscriptRuntime runtime) {
-        super.execute(runtime);
+        runtime.pushScope();
+        try {
+            Boolean exp = (Boolean) expression.evaluate(runtime);
+            if (exp) {
+
+                for (Statement stmt : trueStatements) {
+                    stmt.execute(runtime);
+                }
+            } else {
+                for (Statement stmt : elseStatements) {
+                    stmt.execute(runtime);
+                }
+            }
+        }finally {
+            runtime.popScope();
+        }
     }
 
     @Override

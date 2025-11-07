@@ -73,7 +73,21 @@ public class UnaryExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-       return super.evaluate(runtime);
+        if(CatscriptType.INT.equals(rightHandSide.getType())){
+            Integer rhs = (Integer) rightHandSide.evaluate(runtime);
+            if(operator.getStringValue().equals("-")){
+                return -rhs;
+            }
+            return rhs;
+        }
+        if(CatscriptType.BOOLEAN.equals(rightHandSide.getType())){
+            Boolean rhs = (Boolean) rightHandSide.evaluate(runtime);
+            if(operator.getStringValue().equals("not")){
+                return !rhs;
+            }
+        }
+
+        return super.evaluate(runtime);
     }
 
     @Override

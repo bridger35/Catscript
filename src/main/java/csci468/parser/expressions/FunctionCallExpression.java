@@ -7,6 +7,7 @@ import csci468.parser.CatscriptType;
 import csci468.parser.CatscriptType.CatscriptFunctionType;
 import csci468.parser.ParseErrorKind;
 import csci468.parser.SymbolTable;
+import csci468.parser.statements.FunctionDefinitionStatement;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +68,7 @@ public class FunctionCallExpression extends Expression {
                     List<CatscriptType> parameterTypes = getFunctionType().getParameterTypes();
                     for (Expression arg : arguments) {
                         arg.validate(symbolTable);
-                        if (arg.getType() != parameterTypes.get(i)) {
+                        if (!parameterTypes.get(i).isAssignableFrom(arg.getType())) {
                             arg.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
                         }
                         i++;
@@ -88,7 +89,19 @@ public class FunctionCallExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-       return super.evaluate(runtime);
+        runtime.pushScope();
+        Object returnval = null;
+        try {
+            List<Object> args = new ArrayList<>();
+            for (Expression expr : arguments) {
+                args.add(expr.evaluate(runtime));
+            }
+            CatscriptInvokable func = (CatscriptInvokable) runtime.getValue(name);
+             returnval = func.invoke(runtime, args);
+        }finally {
+            runtime.popScope();
+        }
+       return returnval;
     }
 
     @Override

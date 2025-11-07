@@ -36,7 +36,7 @@ public class IntegerLiteralExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-        return super.evaluate(runtime);
+        return value;
     }
 
     @Override

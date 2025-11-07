@@ -70,7 +70,7 @@ public class ReturnStatement extends Statement {
     //==============================================================
     @Override
     public void execute(CatscriptRuntime runtime) {
-       super.execute(runtime);
+        throw new ReturnException(expression.evaluate(runtime));
     }
 
     @Override

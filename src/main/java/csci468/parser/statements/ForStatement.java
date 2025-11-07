@@ -8,6 +8,7 @@ import csci468.parser.ParseErrorKind;
 import csci468.parser.SymbolTable;
 import csci468.parser.expressions.Expression;
 
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -77,7 +78,18 @@ public class ForStatement extends Statement {
     //==============================================================
     @Override
     public void execute(CatscriptRuntime runtime) {
-        super.execute(runtime);
+        runtime.pushScope();
+        try {
+            List exp = (List) expression.evaluate(runtime);
+            for (Object obj : exp) {
+                runtime.setValue(variableName, obj);
+                for (Statement stmt : body) {
+                    stmt.execute(runtime);
+                }
+            }
+        }finally {
+            runtime.popScope();
+        }
     }
 
     static AtomicInteger indexNum = new AtomicInteger();

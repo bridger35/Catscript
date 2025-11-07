@@ -152,8 +152,7 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
     // Implementation
     //==============================================================
     @Override
-    public void execute(CatscriptRuntime runtime) {
-        super.execute(runtime);
+    public void execute(CatscriptRuntime runtime) {return;
     }
 
     @Override

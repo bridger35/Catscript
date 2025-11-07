@@ -69,7 +69,13 @@ public class EqualityExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-       return super.evaluate(runtime);
+        Object rhs = rightHandSide.evaluate(runtime);
+        Object lhs = leftHandSide.evaluate(runtime);
+        if(isEqual()){
+            return rhs == lhs;
+        }else{
+            return rhs != lhs;
+        }
     }
 
     @Override

@@ -82,7 +82,18 @@ public class FactorExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-       return super.evaluate(runtime);
+        Integer rhs = (Integer) rightHandSide.evaluate(runtime);
+        Integer lhs = (Integer) leftHandSide.evaluate(runtime);
+        if(isMultiply()){
+            return lhs*rhs;
+        }
+        if(isDivide()){
+            return lhs/rhs;
+        }
+        if(isRemainder()){
+            return lhs%rhs;
+        }
+        return super.evaluate(runtime);
     }
 
     @Override

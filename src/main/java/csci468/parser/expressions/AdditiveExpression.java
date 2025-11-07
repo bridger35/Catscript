@@ -61,11 +61,15 @@ public class AdditiveExpression extends Expression {
         if(leftHandSide.getType() == CatscriptType.STRING || rightHandSide.getType() == CatscriptType.STRING){
             if(leftHandSide.getType() != CatscriptType.STRING){
                 if(leftHandSide.getType() != CatscriptType.INT) {
-                    leftHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                    if(leftHandSide.getType() != CatscriptType.NULL) {
+                        leftHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                    }
                 }
             }else if(rightHandSide.getType() != CatscriptType.STRING){
                 if(rightHandSide.getType() != CatscriptType.INT) {
-                    rightHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                    if(rightHandSide.getType() != CatscriptType.NULL){
+                        rightHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                    }
                 }
             }
             type = CatscriptType.STRING;
@@ -96,6 +100,17 @@ public class AdditiveExpression extends Expression {
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
         //TODO: Handle String Case
+        if(rightHandSide.getType().equals(CatscriptType.STRING) || leftHandSide.getType().equals(CatscriptType.STRING)){
+            Object rhs = rightHandSide.evaluate(runtime);
+            Object lhs = leftHandSide.evaluate(runtime);
+            if(lhs == null){
+                lhs = "null";
+            }
+            if(rhs == null){
+                rhs = "null";
+            }
+            return lhs.toString()+rhs.toString();
+        }
         Integer lhsValue = (Integer) leftHandSide.evaluate(runtime);
         Integer rhsValue = (Integer) rightHandSide.evaluate(runtime);
         if (isAdd()) {

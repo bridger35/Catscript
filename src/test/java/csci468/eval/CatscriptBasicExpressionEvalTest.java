@@ -123,7 +123,7 @@ public class CatscriptBasicExpressionEvalTest extends CatscriptTestBase {
                 () -> assertNull(evaluateExpression("[][0]")),
                 () ->  assertEquals(42, evaluateExpression("[42][0]")),
                 () ->  assertEquals(3, evaluateExpression("[1, 2, 3, 4][2]")),
-                () ->  assertEquals(0, evaluateExpression("[1, 2, 3, 4][6]")),
+               () ->  assertEquals(0, evaluateExpression("[1, 2, 3, 4][6]")),
                 () -> assertNull(evaluateExpression("[1, true, 3, 4][6]")),
                 () ->  assertEquals(false, evaluateExpression("[true, false][2]")),
                 () ->  assertEquals(List.of(), evaluateExpression("[[], []][1]"))

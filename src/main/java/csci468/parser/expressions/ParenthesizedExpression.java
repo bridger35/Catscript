@@ -34,7 +34,8 @@ public class ParenthesizedExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-        return super.evaluate(runtime);
+        Object exp = expression.evaluate(runtime);
+        return exp;
     }
 
     @Override

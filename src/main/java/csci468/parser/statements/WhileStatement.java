@@ -57,7 +57,18 @@ public class WhileStatement extends Statement {
     //==============================================================
     @Override
     public void execute(CatscriptRuntime runtime) {
-        super.execute(runtime);
+        runtime.pushScope();
+        try {
+            Boolean exp = (Boolean) expression.evaluate(runtime);
+            while (exp) {
+                for (Statement stmt : body) {
+                    stmt.execute(runtime);
+                }
+                exp = (Boolean) expression.evaluate(runtime);
+            }
+        }finally {
+            runtime.popScope();
+        }
     }
 
     @Override
