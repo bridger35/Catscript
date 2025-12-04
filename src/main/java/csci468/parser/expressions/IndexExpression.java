@@ -1,6 +1,7 @@
 package csci468.parser.expressions;
 
 import csci468.bytecode.ByteCodeGenerator;
+import csci468.bytecode.Label;
 import csci468.eval.CatscriptRuntime;
 import csci468.eval.ExpandoArray;
 import csci468.parser.CatscriptType;
@@ -73,6 +74,59 @@ public class IndexExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        Label end_int_null = code.createLabel("end_int_null");
+        Label end_int = code.createLabel("end_int");
+        Label end_bool = code.createLabel("end_bool");
+        Label end_bool_null = code.createLabel("end_bool_null");
+        expression.compile(code);
+        code.printCurrentStack();
+        index.compile(code);
+        code.printCurrentStack();
+        code.invokeInterface(List.class,"get",List.of(int.class),Object.class);
+        if(expression.getType().toString().contains("int")){
+            code.printCurrentStack();
+            code.checkcast(Integer.class);
+            code.dup();
+            code.pushNull();
+            code.printCurrentStack();
+            code.invokeStatic(java.util.Objects.class, "equals", List.of(Object.class, Object.class), boolean.class);
+            code.printCurrentStack();
+            code.jumpIfNotZero(end_int_null);
+            code.invokeVirtual(Integer.class, "intValue",List.of(),int.class);
+            code.jumpTo(end_int);
+            code.addLabel(end_int_null);
+            code.pop();
+            code.push(0);
+            code.addLabel(end_int);
+        }
+        if(expression.getType().toString().contains("bool")){
+            code.printCurrentStack();
+            code.checkcast(Boolean.class);
+            code.dup();
+            code.pushNull();
+            code.printCurrentStack();
+            code.invokeStatic(java.util.Objects.class, "equals", List.of(Object.class, Object.class), boolean.class);
+            code.printCurrentStack();
+            code.jumpIfNotZero(end_bool_null);
+            code.invokeVirtual(Boolean.class, "booleanValue",List.of(),boolean.class);
+            code.jumpTo(end_bool);
+            code.addLabel(end_bool_null);
+            code.pop();
+            code.push(false);
+            code.addLabel(end_bool);
+        }
+        if(!expression.getType().toString().contains("int") && !expression.getType().toString().contains("bool")){
+            code.checkcast(getType().getJavaType());
+        }
+        code.printCurrentStack();
+
+
+
+
+
+
+
+
+
     }
 }

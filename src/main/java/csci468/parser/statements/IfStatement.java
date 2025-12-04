@@ -1,6 +1,7 @@
 package csci468.parser.statements;
 
 import csci468.bytecode.ByteCodeGenerator;
+import csci468.bytecode.Label;
 import csci468.eval.CatscriptRuntime;
 import csci468.parser.CatscriptType;
 import csci468.parser.ParseErrorKind;
@@ -105,7 +106,22 @@ public class IfStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+       Label end = code.createLabel("end");
+       Label elseLabel = code.createLabel("else");
+       expression.compile(code);
+       code.printCurrentStack();
+       code.jumpIfZero(elseLabel);
+       for (Statement stmt : trueStatements) {
+           stmt.compile(code);
+       }
+       if(!code.isTerminated()) {
+           code.jumpTo(end);
+       }
+       code.addLabel(elseLabel);
+       for (Statement stmt : elseStatements) {
+           stmt.compile(code);
+       }
+        code.addLabel(end);
     }
 
 }

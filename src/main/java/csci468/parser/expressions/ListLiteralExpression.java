@@ -97,7 +97,22 @@ public class ListLiteralExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+        code.newInstance(ExpandoArray.class);
+        code.dup();
+        code.invokeSpecial(ExpandoArray.class,"<init>",List.of(), void.class);
+       for  (Expression value : values) {
+           code.dup();
+           value.compile(code);
+           if(value.getType() == CatscriptType.INT) {
+               code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+           }else if(value.getType() == CatscriptType.BOOLEAN) {
+               code.invokeStatic(Boolean.class, "valueOf", List.of(boolean.class), Boolean.class);
+           }
+           code.invokeVirtual(ExpandoArray.class, "add",List.of(Object.class),boolean.class);
+           code.pop();
+       }
+
+
     }
 
 }

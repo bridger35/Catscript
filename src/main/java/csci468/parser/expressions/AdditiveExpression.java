@@ -129,6 +129,32 @@ public class AdditiveExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+
+
+        if(isAdd()){
+            if(leftHandSide.getType().equals(CatscriptType.STRING) || rightHandSide.getType().equals(CatscriptType.STRING)){
+                getLeftHandSide().compile(code);
+                if (leftHandSide.getType().equals(CatscriptType.INT)) {
+                    code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+                }
+                code.invokeStatic(String.class,"valueOf",List.of(Object.class),String.class);
+                getRightHandSide().compile(code);
+                if(rightHandSide.getType().equals(CatscriptType.INT)){
+                    code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+                }
+                code.invokeStatic(String.class,"valueOf",List.of(Object.class),String.class);
+                code.invokeVirtual(String.class,"concat",List.of(String.class),String.class);
+
+            }else {
+                getLeftHandSide().compile(code);
+                getRightHandSide().compile(code);
+                code.iAdd();
+            }
+
+        }else{
+            getLeftHandSide().compile(code);
+            getRightHandSide().compile(code);
+            code.iSub();
+        }
     }
 }

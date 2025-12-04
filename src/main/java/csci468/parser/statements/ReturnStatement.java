@@ -84,6 +84,37 @@ public class ReturnStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        FunctionDefinitionStatement function = getFunctionDefinitionStatement();
+
+
+        if (function == null) {
+            return;
+        }
+
+        CatscriptType returnType = function.getReturnType();
+
+        if (returnType == CatscriptType.VOID) {
+            code.returnVoid();
+            return;
+        }
+
+
+        expression.compile(code);
+
+        if (returnType.isPrimitive()) {
+            code.box(returnType);
+            code.returnObj();
+        } else {
+            System.out.println(expression.getType()+" Rturntyp: "+returnType);
+            code.printCurrentStack();
+            if(expression.getType().isPrimitive()){
+                if(expression.getType().toString().contains("int")) {
+                    code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+                }else if(expression.getType().toString().contains("bool")) {
+                    code.invokeStatic(Boolean.class, "valueOf", List.of(boolean.class), Boolean.class);
+                }
+            }
+            code.returnObj();
+        }
     }
 }

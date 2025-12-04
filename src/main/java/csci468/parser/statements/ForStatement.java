@@ -114,9 +114,55 @@ public class ForStatement extends Statement {
         }
         javascript.append("}");
     }
-
+//teps needed: * Get iterator from list * Store iterator in anonymous slot * Check hasNext() * Get next(), store
+//in loop variable * Compile body, jump back
+//•
+//•
+//•
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+       expression.compile(code);
+       code.invokeInterface(List.class, "iterator",List.of(),Iterator.class);
+       int iteratorSlot = code.createSlot("iteratorSlot",Iterator.class);
+       code.aStore(iteratorSlot);
+       Label labelBody = code.createLabel("body");
+       Label done = code.createLabel("done");
+       code.addLabel(labelBody);
+       code.aLoad(iteratorSlot);
+       code.invokeInterface(Iterator.class, "hasNext", List.of(), boolean.class);
+       code.jumpIfZero(done);
+       code.aLoad(iteratorSlot);
+       code.invokeInterface(Iterator.class, "next", List.of(), Object.class);
+       code.checkcast(getComponentType().getJavaType());
+       int loopVar = 0;
+       if(getComponentType() == CatscriptType.INT) {
+           loopVar = code.createSlot(variableName, int.class);
+       }else if(getComponentType() == CatscriptType.BOOLEAN){
+           loopVar = code.createSlot(variableName, boolean.class);
+       }else{
+           loopVar = code.createSlot(variableName, Object.class);
+       }
+
+       System.out.println(getComponentType().getJavaType());
+       if(getComponentType() == CatscriptType.INT){
+           code.unbox(CatscriptType.INT);
+
+
+           code.iStore(loopVar);
+       }else if(getComponentType() == CatscriptType.BOOLEAN){
+           code.unbox(CatscriptType.BOOLEAN);
+           code.iStore(loopVar);
+       }else {
+           code.aStore(loopVar);
+       }
+       for(Statement stmt : body){
+           code.printCurrentStack();
+           stmt.compile(code);
+       }
+       code.jumpTo(labelBody);
+
+       code.addLabel(done);
+
+       code.printCurrentStack();
     }
 }

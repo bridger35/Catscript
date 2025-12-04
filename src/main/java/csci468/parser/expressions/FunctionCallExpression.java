@@ -2,6 +2,7 @@ package csci468.parser.expressions;
 
 import csci468.bytecode.ByteCodeGenerator;
 import csci468.eval.CatscriptRuntime;
+import csci468.eval.ExpandoArray;
 import csci468.parser.CatscriptInvokable;
 import csci468.parser.CatscriptType;
 import csci468.parser.CatscriptType.CatscriptFunctionType;
@@ -119,6 +120,62 @@ public class FunctionCallExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        if (name.equals("parseInt")) {
+            arguments.get(0).compile(code);
+            arguments.get(1).compile(code);
+            code.invokeStatic(Integer.class, "parseInt", List.of(String.class, int.class), int.class);
+            return;
+        }else if(name.equals("length")){
+            arguments.get(0).compile(code);
+            code.printCurrentStack();
+            if(arguments.get(0).getType().toString().contains("list")) {
+                code.invokeVirtual(ExpandoArray.class, "size",List.of(),int.class);
+            }else{
+                code.invokeVirtual(String.class, "length",List.of(),int.class);
+            }
+            return;
+        }
+
+        List<CatscriptType> expectedTypes = functionType.getParameterTypes();
+
+        code.aLoad(0);
+        List<Class<?>> objs = new ArrayList();
+        int x =0;
+        for(Expression arg : arguments) {
+            arg.compile(code);
+            System.out.println("Arg: "+arg.getType()+", Parm: "+expectedTypes.get(x));
+
+            CatscriptType type = expectedTypes.get(x);
+            if(type.equals(CatscriptType.INT)) {
+                objs.add(int.class);
+            }else if(type.equals(CatscriptType.BOOLEAN)) {
+                objs.add(boolean.class);
+            }else if(type.equals(CatscriptType.STRING)){
+                objs.add(String.class);
+            }else if(type.toString().contains("list")) {
+                objs.add(ExpandoArray.class);
+            }else{
+                if(arg.getType().isPrimitive()){
+
+                    code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+
+                }
+                objs.add(Object.class);
+            }
+
+            x++;
+        }
+
+
+        code.invokeVirtual(name, objs, functionType.getReturnType().getJavaType());
+        CatscriptType returnType = functionType.getReturnType();
+        if (returnType.equals(CatscriptType.INT)) {
+
+            code.invokeVirtual(Integer.class, "intValue", List.of(), int.class);
+        } else if (returnType.equals(CatscriptType.BOOLEAN)) {
+
+            code.invokeVirtual(Boolean.class, "booleanValue", List.of(), boolean.class);
+        }
+
     }
 }

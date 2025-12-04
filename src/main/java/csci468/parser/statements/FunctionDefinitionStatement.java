@@ -197,7 +197,39 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        System.out.println("FunctionDEFSTMT");
+        code.printCurrentStack();
+        List<Class<?>> argumentTypes = new ArrayList<>(argumentTypes());
+        System.out.println(argumentTypes);
+
+        code.startFunction(name,argumentTypes,returnType.getJavaType());
+        int argNo = 0;
+        for (String arg : argumentNames) {
+            code.setArgName(argNo,arg);
+            argNo++;
+        }
+        for (Statement statement : body) {
+            statement.compile(code);
+        }
+        if(!code.isTerminated()){
+            if(getReturnType().equals(CatscriptType.VOID)){
+                code.returnVoid();
+            }else if (getReturnType().isPrimitive()){
+                if(getReturnType().equals(CatscriptType.INT)){
+                    code.push(0);
+                }else if (getReturnType().equals(CatscriptType.BOOLEAN)){
+                    code.push(false);
+                }
+
+                code.returnInt();
+            }else{
+                code.pushNull();
+                code.returnObj();
+            }
+        }
+        code.endFunction();
+        code.printCurrentStack();
+        System.out.println("FunctionDEFSTMT -- END");
     }
 
     public List<CatscriptType> getParameterTypes() {

@@ -7,6 +7,9 @@ import csci468.parser.ParseErrorKind;
 import csci468.parser.SymbolTable;
 import csci468.parser.expressions.Expression;
 
+import java.lang.reflect.Type;
+import java.util.List;
+
 public class AssignmentStatement extends Statement {
     private Expression expression;
     private String variableName;
@@ -55,7 +58,8 @@ public class AssignmentStatement extends Statement {
 
 
         //TODO: set global
-        if(!isGlobal()){
+
+        if(symbolTable.isSymbolGlobal(variableName)){
             global = true;
         }else{
             global = false;
@@ -83,6 +87,36 @@ public class AssignmentStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+        System.out.println(isGlobal());
+        if(isGlobal()) {
+            code.aLoad(0);
+            expression.compile(code);
+            CatscriptType ty = getType();
+            code.printCurrentStack();
+            if(expression.getType().isPrimitive()){
+                code.box(expression.getType());
+            }
+            code.printCurrentStack();
+            code.putField(variableName);
+        }else{
+            int slot = 0;
+            if(code.hasSlot(variableName)){
+                slot = code.getSlot(variableName);
+            }else {
+                slot = code.createSlot(variableName, type.getJavaType());
+            }
+
+            expression.compile(code);
+            code.printCurrentStack();
+
+            if (type.isPrimitive()) {
+                code.iStore(slot);
+            } else {
+                if(expression.getType().isPrimitive()){
+                    code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+                }
+                code.aStore(slot);
+            }
+        }
     }
 }

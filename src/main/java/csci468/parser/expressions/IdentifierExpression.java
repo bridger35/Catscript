@@ -50,6 +50,26 @@ public class IdentifierExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+        if (code.hasSlot(name)) {
+            int slot = code.getSlot(name);
+            if (type.equals(CatscriptType.INT) || type.equals(CatscriptType.BOOLEAN)) {
+                code.iLoad(slot);
+            } else {
+                code.aLoad(slot);
+            }
+        } else {
+            code.printCurrentStack();
+            code.aLoad(0);
+            if(code.hasSlot(name)){
+                code.getSlot(name);
+            }else {
+                code.getField(name);
+            }
+            code.printCurrentStack();
+            if(type.isPrimitive()) {
+                code.unbox(type);
+            }
+            code.printCurrentStack();
+        }
     }
 }

@@ -87,6 +87,29 @@ public class IndexAssignmentStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        System.out.println("INDEX ASSIGNMENT");
+
+        if(code.hasSlot(getVariableName())) {
+            int slot = code.getSlot(getVariableName());
+            code.aLoad(slot);
+        }else{
+            code.aLoad(0);
+            code.getField(getVariableName());
+        }
+        code.printCurrentStack();
+        index.compile(code);
+
+
+        value.compile(code);
+        code.printCurrentStack();
+        if(value.getType().isPrimitive()){
+            code.box(value.getType());
+        }
+        code.printCurrentStack();
+
+        code.invokeVirtual(ExpandoArray.class,"set", List.of(int.class, Object.class),Object.class);
+        code.printCurrentStack();
+        code.pop();
+        System.out.println("INDEX ASSIGNMENT--end");
     }
 }

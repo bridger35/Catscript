@@ -87,6 +87,25 @@ public class EqualityExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+
+
+           leftHandSide.compile(code);
+           if(leftHandSide.getType() == CatscriptType.INT){
+               code.invokeStatic(Integer.class, "valueOf",List.of(int.class),Integer.class);
+           }else if(leftHandSide.getType() == CatscriptType.BOOLEAN){
+               code.invokeStatic(Boolean.class, "valueOf",List.of(boolean.class),Boolean.class);
+           }
+           rightHandSide.compile(code);
+           if(rightHandSide.getType() == CatscriptType.INT){
+               code.invokeStatic(Integer.class, "valueOf",List.of(int.class),Integer.class);
+           }else if(rightHandSide.getType() == CatscriptType.BOOLEAN){
+               code.invokeStatic(Boolean.class, "valueOf",List.of(boolean.class),Boolean.class);
+           }
+           code.invokeStatic(java.util.Objects.class, "equals", List.of(Object.class, Object.class), boolean.class);
+           if(!isEqual()) {
+               code.push(1);
+               code.xor();
+
+           }
     }
 }

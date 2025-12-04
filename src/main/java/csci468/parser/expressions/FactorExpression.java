@@ -105,6 +105,14 @@ public class FactorExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        leftHandSide.compile(code);
+        rightHandSide.compile(code);
+        if(isMultiply()){
+            code.iMul();
+        }else if(isDivide()){
+            code.iDiv();
+        }else{
+            code.iMod();
+        }
     }
 }

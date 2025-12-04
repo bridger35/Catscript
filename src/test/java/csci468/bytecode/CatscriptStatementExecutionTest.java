@@ -269,4 +269,5 @@ public class CatscriptStatementExecutionTest extends CatscriptTestBase {
                 print(length([7, 8])) // where's 9???
                 """));
     }
+    //                print(length("hello, world"))
 }

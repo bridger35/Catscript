@@ -2,6 +2,7 @@ package csci468.parser.statements;
 
 import csci468.bytecode.ByteCodeGenerator;
 import csci468.eval.CatscriptRuntime;
+import csci468.eval.ExpandoArray;
 import csci468.parser.CatscriptType;
 import csci468.parser.ParseElement;
 import csci468.parser.ParseErrorKind;
@@ -11,6 +12,7 @@ import csci468.parser.expressions.Expression;
 import csci468.parser.expressions.TypeLiteral;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class VariableStatement extends Statement {
     private Expression expression;
@@ -56,26 +58,6 @@ public class VariableStatement extends Statement {
         return type;
     }
 
-    //equality_expression = comparison_expression { ("!=" | "==") comparison_expression };
-    //
-    //comparison_expression = additive_expression { (">" | ">=" | "<" | "<=" ) additive_expression };
-    //
-    //additive_expression = factor_expression { ("+" | "-" ) factor_expression };
-    //
-    //factor_expression = unary_expression { ("/" | "*" | "%") unary_expression };
-    //
-    //unary_expression = ( "not" | "-" ) unary_expression | index_expression;
-    //
-    //index_expression = primary_expression { '[' expression ']' }
-    //
-    //primary_expression = IDENTIFIER | STRING | INTEGER | "true" | "false" | "null"|
-    //                     list_literal | function_call | "(", expression, ")"
-    //
-    //list_literal = '[', expression,  { ',', expression } ']';
-    //
-    //function_call = IDENTIFIER, '(', argument_list , ')'
-    //
-    //argument_list = [ expression , { ',' , expression } ]
 
     @Override
     public void validate(SymbolTable symbolTable) {
@@ -88,10 +70,16 @@ public class VariableStatement extends Statement {
             //  if not, infer the type from the right hand side expression
             if(explicitType == null){
                 type = expression.getType();
-            }else if(!explicitType.isAssignableFrom(expression.getType())){
-                addError(ParseErrorKind.INCOMPATIBLE_TYPES);
-            }
+                explicitType = expression.getType();
+            }else {
+                if(!explicitType.isAssignableFrom(expression.getType())) {
+                    addError(ParseErrorKind.INCOMPATIBLE_TYPES);
+                }
 
+            }
+            if(type == null){
+                type = explicitType;
+            }
 
 
             symbolTable.registerSymbol(variableName, type);
@@ -116,7 +104,43 @@ public class VariableStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        if(isGlobal()) {
+            code.aLoad(0);
+            expression.compile(code);
+            code.box(getType());
+            code.createField(variableName,getType().getJavaType());
+            if(expression.getType().isPrimitive() && explicitType == CatscriptType.OBJECT) {
+                code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+            }
+            code.putField(variableName);
+        }else {
+            System.out.println(getType());
+            int slot = 0;
+            if (getType() == CatscriptType.INT) {
+                slot = code.createSlot(variableName, int.class);
+            } else if (getType() == CatscriptType.BOOLEAN) {
+                slot = code.createSlot(variableName, boolean.class);
+            } else if(getType().toString().contains("list")) {
+                slot = code.createSlot(variableName, ExpandoArray.class);
+            }else{
+                slot = code.createSlot(variableName, Object.class);
+            }
+
+            expression.compile(code);
+            if(!explicitType.isPrimitive()) {
+                code.box(explicitType);
+            }
+
+            if (explicitType.isPrimitive()) {
+
+                code.iStore(slot);
+            } else {
+                if(expression.getType().isPrimitive()) {
+                    code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+                }
+                code.aStore(slot);
+            }
+        }
     }
 }
 

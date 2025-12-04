@@ -84,6 +84,16 @@ public class WhileStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        Label start = code.createLabel("start");
+        Label end = code.createLabel("end");
+        code.addLabel(start);
+        expression.compile(code);
+        code.jumpIfZero(end);
+        for(Statement statement : body){
+            statement.compile(code);
+        }
+
+        code.jumpTo(start);
+        code.addLabel(end);
     }
 }

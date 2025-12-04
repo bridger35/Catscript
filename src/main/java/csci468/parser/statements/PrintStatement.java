@@ -6,6 +6,7 @@ import csci468.parser.CatscriptType;
 import csci468.parser.ParseElement;
 import csci468.parser.SymbolTable;
 import csci468.parser.expressions.Expression;
+import csci468.parser.expressions.IdentifierExpression;
 
 import java.util.List;
 
@@ -56,6 +57,20 @@ public class PrintStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        code.aLoad(0);
+        code.printCurrentStack();
+        expression.compile(code);
+
+        code.printCurrentStack();
+        if(expression.getType().isPrimitive()) {
+            if(expression.getType().toString().contains("int")) {
+                code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);
+            }else if(expression.getType().toString().contains("bool")) {
+                code.invokeStatic(Boolean.class, "valueOf", List.of(boolean.class), Boolean.class);
+            }
+        }
+
+
+        code.invokeVirtual("println", List.of(Object.class), void.class);
     }
 }

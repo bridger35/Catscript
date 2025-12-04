@@ -1,6 +1,7 @@
 package csci468.parser.expressions;
 
 import csci468.bytecode.ByteCodeGenerator;
+import csci468.bytecode.Label;
 import csci468.eval.CatscriptRuntime;
 import csci468.parser.CatscriptType;
 import csci468.parser.ParseErrorKind;
@@ -109,6 +110,41 @@ public class ComparisonExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        super.compile(code);
+        leftHandSide.compile(code);
+        rightHandSide.compile(code);
+        Label True = code.createLabel("True");
+        Label end = code.createLabel("End");
+        if(isGreaterThanOrEqual()){
+            code.jumpIfGreaterThanOrEqual(True);
+
+            code.push(false);
+            code.jumpTo(end);
+            code.addLabel(True);
+            code.push(true);
+            code.addLabel(end);
+
+        }else if(isLessThan()){
+            code.jumpIfLessThan(True);
+            code.push(false);
+            code.jumpTo(end);
+            code.addLabel(True);
+            code.push(true);
+            code.addLabel(end);
+        }else if(isGreater()){
+            code.jumpIfGreaterThan(True);
+            code.push(false);
+            code.jumpTo(end);
+            code.addLabel(True);
+            code.push(true);
+            code.addLabel(end);
+
+        }else{
+            code.jumpIfLessThanOrEqual(True);
+            code.push(false);
+            code.jumpTo(end);
+            code.addLabel(True);
+            code.push(true);
+            code.addLabel(end);
+        }
     }
 }

@@ -14,7 +14,7 @@ See the individual sections for more instructions
 
 <div style="text-align:center; padding-top: 200px">
   <h1>Capstone Documentation</h1>
-  <h2>your name, your partners name</h2>
+  <h2>Bridger Foran, Zach Klien</h2>
 </div>
 
 <div style="page-break-after: always;text-align:center">~ CSCI 468: Compilers ~</div>

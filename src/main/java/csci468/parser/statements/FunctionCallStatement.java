@@ -47,6 +47,14 @@ public class FunctionCallStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-       super.compile(code);
+
+       expression.compile(code);
+
+       code.printCurrentStack();
+        if (expression.getType() != CatscriptType.VOID) {
+            code.pop();
+        }
+
+
     }
 }

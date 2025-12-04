@@ -8,6 +8,8 @@ import csci468.parser.SymbolTable;
 import csci468.tokenizer.Token;
 import csci468.tokenizer.TokenType;
 
+import java.util.List;
+
 public class UnaryExpression extends Expression {
 
     private Token operator;
@@ -103,6 +105,12 @@ public class UnaryExpression extends Expression {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-      super.compile(code);
+      rightHandSide.compile(code);
+      if(getType().equals(CatscriptType.INT)){
+        code.iNeg();
+      }else{
+          code.push(1);
+          code.xor();
+      }
     }
 }
