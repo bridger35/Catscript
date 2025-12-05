@@ -81,8 +81,7 @@ public class CatScriptParser {
         }
         return parseStatement();
     }
-//function_declaration = 'function', IDENTIFIER, '(', parameter_list, ')' +
-//                       [ ':' + type_expression ], '{',  { statement },  '}';
+
 
     private FunctionDefinitionStatement parseFunctionDefinition() {
         if(match(FUNCTION)){
@@ -134,9 +133,7 @@ public class CatScriptParser {
             functionDefinitionStatement.setBody(statements);
             Token end = require(RIGHT_BRACE, functionDefinitionStatement);
             functionDefinitionStatement.setEnd(end);
-            //parameter_list = [ parameter, {',' parameter } ];
-            //
-            //parameter = IDENTIFIER [ , ':', type_expression ];
+
             return functionDefinitionStatement;
 
         } else{
@@ -210,8 +207,7 @@ public class CatScriptParser {
             return null;
         }
     }
-    //while_statement = 'while', '(', expression ')',
-    //                '{', { statement }, '}';
+
     private Statement parseWhileStatement() {
         if(match(WHILE)){
             WhileStatement whileStatement = new WhileStatement();
@@ -244,9 +240,7 @@ public class CatScriptParser {
             return null;
         }
     }
-//if_statement = 'if', '(', expression, ')', '{',
-//                    { statement },
-//               '}' [ 'else', ( if_statement | '{', { statement }, '}' ) ];
+
     private Statement parseIfStatement(){
         if(match(IF)){
             IfStatement ifStatement = new IfStatement();
@@ -393,8 +387,7 @@ public class CatScriptParser {
         }
     }
 
-    //function_call = IDENTIFIER, '(', argument_list , ')'
-    //assignment_statement = IDENTIFIER, '=', expression;
+
     private Statement parseFunctionCallOrAssignment(){
         if(match(IDENTIFIER)) {
             Token start = consumeToken();
@@ -618,7 +611,7 @@ public class CatScriptParser {
             return parseIndexExpression();
         }
     }
-    //index_expression = primary_expression { '[' expression ']' }
+
     private Expression parseIndexExpression(){
         Expression primary = parsePrimaryExpression();
         while (match(LEFT_BRACKET)) {

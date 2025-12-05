@@ -61,13 +61,12 @@ public class VariableStatement extends Statement {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: Validate expression
+
         expression.validate(symbolTable);
         if (symbolTable.hasSymbol(variableName)) {
             addError(ParseErrorKind.DUPLICATE_NAME, variableName);
         } else {
-            // TODO if there is an explicit type, ensure it is correct
-            //  if not, infer the type from the right hand side expression
+
             if(explicitType == null){
                 type = expression.getType();
                 explicitType = expression.getType();
@@ -114,7 +113,7 @@ public class VariableStatement extends Statement {
             }
             code.putField(variableName);
         }else {
-            System.out.println(getType());
+
             int slot = 0;
             if (getType() == CatscriptType.INT) {
                 slot = code.createSlot(variableName, int.class);

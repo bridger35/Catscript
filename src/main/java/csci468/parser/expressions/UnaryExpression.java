@@ -47,9 +47,7 @@ public class UnaryExpression extends Expression {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: validate rightHandSide
-        //TODO: Ensure if isNot() that rightHandSide is Boolean
-        //TODO: Ensure if isMinus() that rightHandSide is INT
+
         rightHandSide.validate(symbolTable);
         if(isNot() && !rightHandSide.getType().equals(CatscriptType.BOOLEAN)){
             addError(ParseErrorKind.INCOMPATIBLE_TYPES);

@@ -49,20 +49,20 @@ public class ForStatement extends Statement {
     @Override
     public void validate(SymbolTable symbolTable) {
         symbolTable.pushScope();
-        //TODO: Ensure variableName not already in symbolTable
+
         if (symbolTable.hasSymbol(variableName)) {
             addError(ParseErrorKind.DUPLICATE_NAME, variableName);
         }
-        //TODO: Ensure expression type is a listType
+
         expression.validate(symbolTable);
         if(!(expression.getType() instanceof CatscriptType.ListType)){
             addError(ParseErrorKind.INCOMPATIBLE_TYPES);
         }else{
             symbolTable.registerSymbol(variableName, ((CatscriptType.ListType) expression.getType()).getComponentType());
         }
-        //TODO: Register variable component type in symbol table
 
-        //TODO: Validate statements in body
+
+
         for(Statement statement : body){
             statement.validate(symbolTable);
         }
@@ -114,11 +114,7 @@ public class ForStatement extends Statement {
         }
         javascript.append("}");
     }
-//teps needed: * Get iterator from list * Store iterator in anonymous slot * Check hasNext() * Get next(), store
-//in loop variable * Compile body, jump back
-//•
-//•
-//•
+
     @Override
     public void compile(ByteCodeGenerator code) {
        expression.compile(code);
@@ -143,7 +139,7 @@ public class ForStatement extends Statement {
            loopVar = code.createSlot(variableName, Object.class);
        }
 
-       System.out.println(getComponentType().getJavaType());
+
        if(getComponentType() == CatscriptType.INT){
            code.unbox(CatscriptType.INT);
 
@@ -156,13 +152,13 @@ public class ForStatement extends Statement {
            code.aStore(loopVar);
        }
        for(Statement stmt : body){
-           code.printCurrentStack();
+
            stmt.compile(code);
        }
        code.jumpTo(labelBody);
 
        code.addLabel(done);
 
-       code.printCurrentStack();
+
     }
 }

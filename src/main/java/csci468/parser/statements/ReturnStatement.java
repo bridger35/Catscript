@@ -20,9 +20,7 @@ public class ReturnStatement extends Statement {
     }
 
     public FunctionDefinitionStatement getFunctionDefinitionStatement() {
-        // TODO implement - recurse up the parent hierarchy and find a FunctionDefinitionStatement
-        //  use the `instanceof` operator in java
-        //  if there are none, return null
+
         ParseElement pointer = getParent();
 
         while( pointer != null && !(pointer instanceof FunctionDefinitionStatement)){
@@ -39,14 +37,13 @@ public class ReturnStatement extends Statement {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: Implement getFunctionDefinitionStatement()
+
         FunctionDefinitionStatement function = getFunctionDefinitionStatement();
         if (function == null) {
-            //TODO: add error
+
             addError(ParseErrorKind.INVALID_RETURN_STATEMENT);
         } else {
-            // TODO - if there is an expression associated with this return statement
-            //  ensure it is compatible with function.getReturnType() or add ParseErrorKind.INCOMPATIBLE_TYPES error
+
             if(expression != null){
                 expression.validate(symbolTable);
 

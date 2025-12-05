@@ -42,7 +42,7 @@ public class AssignmentStatement extends Statement {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: Ensure variable type is not null
+
         expression.validate(symbolTable);
         if(symbolTable.hasSymbol(variableName)) {
             type = symbolTable.getSymbolType(variableName);
@@ -57,14 +57,14 @@ public class AssignmentStatement extends Statement {
         }
 
 
-        //TODO: set global
+
 
         if(symbolTable.isSymbolGlobal(variableName)){
             global = true;
         }else{
             global = false;
         }
-        //TODO: Ensure expression type is compatible with variable type
+
 
 
     }
@@ -87,16 +87,16 @@ public class AssignmentStatement extends Statement {
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        System.out.println(isGlobal());
+
         if(isGlobal()) {
             code.aLoad(0);
             expression.compile(code);
-            CatscriptType ty = getType();
-            code.printCurrentStack();
+
+
             if(expression.getType().isPrimitive()){
                 code.box(expression.getType());
             }
-            code.printCurrentStack();
+
             code.putField(variableName);
         }else{
             int slot = 0;
@@ -107,7 +107,7 @@ public class AssignmentStatement extends Statement {
             }
 
             expression.compile(code);
-            code.printCurrentStack();
+
 
             if (type.isPrimitive()) {
                 code.iStore(slot);

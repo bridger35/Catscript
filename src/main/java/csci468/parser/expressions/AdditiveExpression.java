@@ -54,10 +54,10 @@ public class AdditiveExpression extends Expression {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: validate leftHandSide and rightHandSide
+
         leftHandSide.validate(symbolTable);
         rightHandSide.validate(symbolTable);
-        //TODO: Handel Strings
+
         if(leftHandSide.getType() == CatscriptType.STRING || rightHandSide.getType() == CatscriptType.STRING){
             if(leftHandSide.getType() != CatscriptType.STRING){
                 if(leftHandSide.getType() != CatscriptType.INT) {
@@ -99,7 +99,7 @@ public class AdditiveExpression extends Expression {
 
     @Override
     public Object evaluate(CatscriptRuntime runtime) {
-        //TODO: Handle String Case
+
         if(rightHandSide.getType().equals(CatscriptType.STRING) || leftHandSide.getType().equals(CatscriptType.STRING)){
             Object rhs = rightHandSide.evaluate(runtime);
             Object lhs = leftHandSide.evaluate(runtime);

@@ -23,7 +23,7 @@ public class PrintStatement extends Statement {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: validate expression
+
         expression.validate(symbolTable);
     }
 
@@ -58,10 +58,10 @@ public class PrintStatement extends Statement {
     @Override
     public void compile(ByteCodeGenerator code) {
         code.aLoad(0);
-        code.printCurrentStack();
+
         expression.compile(code);
 
-        code.printCurrentStack();
+
         if(expression.getType().isPrimitive()) {
             if(expression.getType().toString().contains("int")) {
                 code.invokeStatic(Integer.class, "valueOf", List.of(int.class), Integer.class);

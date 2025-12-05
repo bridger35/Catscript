@@ -23,7 +23,7 @@ public class FunctionCallStatement extends Statement {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: validate expression
+
         expression.validate(symbolTable);
     }
 
@@ -50,7 +50,7 @@ public class FunctionCallStatement extends Statement {
 
        expression.compile(code);
 
-       code.printCurrentStack();
+
         if (expression.getType() != CatscriptType.VOID) {
             code.pop();
         }

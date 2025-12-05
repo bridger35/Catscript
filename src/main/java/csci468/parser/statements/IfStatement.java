@@ -45,14 +45,13 @@ public class IfStatement extends Statement {
     @Override
     public void validate(SymbolTable symbolTable) {
 
-        //TODO: Ensure validation of expression
+
         expression.validate(symbolTable);
-        //TODO: Ensure Boolean is compatible with expression type
+
         if(expression.getType() != CatscriptType.BOOLEAN){
             addError(ParseErrorKind.INCOMPATIBLE_TYPES);
         }
-        //TODO: Ensure Correct Scoping (See ForStatement for help)
-        //TODO: Ensure validation of trueStatements and elseStatements
+
         symbolTable.pushScope();
         for(Statement statement : trueStatements){
             statement.validate(symbolTable);

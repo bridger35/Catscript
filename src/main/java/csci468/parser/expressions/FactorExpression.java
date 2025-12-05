@@ -59,10 +59,10 @@ public class FactorExpression extends Expression {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: validate left and right sides
+
         leftHandSide.validate(symbolTable);
         rightHandSide.validate(symbolTable);
-        //TODO: Ensure leftHandSide and rightHandSide is INT
+
         if(rightHandSide.getType() != CatscriptType.INT){
             rightHandSide.addError(ParseErrorKind.INCOMPATIBLE_TYPES);
         }

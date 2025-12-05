@@ -96,7 +96,7 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
     }
 
     protected boolean validateReturnCoverage(List<Statement> statements) {
-        // TODO - implement return coverage checking
+
 
         if(statements.getLast() instanceof ReturnStatement){
             return true;
@@ -197,10 +197,9 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
 
     @Override
     public void compile(ByteCodeGenerator code) {
-        System.out.println("FunctionDEFSTMT");
-        code.printCurrentStack();
+
         List<Class<?>> argumentTypes = new ArrayList<>(argumentTypes());
-        System.out.println(argumentTypes);
+
 
         code.startFunction(name,argumentTypes,returnType.getJavaType());
         int argNo = 0;
@@ -228,8 +227,7 @@ public class FunctionDefinitionStatement extends Statement implements CatscriptI
             }
         }
         code.endFunction();
-        code.printCurrentStack();
-        System.out.println("FunctionDEFSTMT -- END");
+
     }
 
     public List<CatscriptType> getParameterTypes() {

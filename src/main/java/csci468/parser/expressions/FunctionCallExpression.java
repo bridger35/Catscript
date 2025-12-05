@@ -45,8 +45,7 @@ public class FunctionCallExpression extends Expression {
 
     @Override
     public void validate(SymbolTable symbolTable) {
-        //TODO: Ensure symbol type is not null, If symbol type is of function type
-        // set this.type and this.functionType, else ensure error
+
         if(symbolTable.hasSymbol(name)) {
             CatscriptType symbolType = symbolTable.getSymbolType(name);
             if (symbolType == null) {
@@ -60,7 +59,7 @@ public class FunctionCallExpression extends Expression {
                 addError(ParseErrorKind.INCOMPATIBLE_TYPES);
             }
 
-            //TODO: If symbol type is of function type ensure that arguments match parameters
+
             if (symbolType instanceof CatscriptFunctionType) {
                 if (arguments.size() != ((CatscriptFunctionType) symbolType).getParameterTypes().size()) {
                     addError(ParseErrorKind.ARG_MISMATCH);
@@ -79,8 +78,7 @@ public class FunctionCallExpression extends Expression {
         }else{
             addError(ParseErrorKind.UNKNOWN_NAME,name);
         }
-        //TODO: If symbol type is of function type validate each argument and ensure
-        // parameterType is compatible with argument type.
+
 
     }
 
@@ -127,7 +125,7 @@ public class FunctionCallExpression extends Expression {
             return;
         }else if(name.equals("length")){
             arguments.get(0).compile(code);
-            code.printCurrentStack();
+
             if(arguments.get(0).getType().toString().contains("list")) {
                 code.invokeVirtual(ExpandoArray.class, "size",List.of(),int.class);
             }else{
@@ -143,7 +141,7 @@ public class FunctionCallExpression extends Expression {
         int x =0;
         for(Expression arg : arguments) {
             arg.compile(code);
-            System.out.println("Arg: "+arg.getType()+", Parm: "+expectedTypes.get(x));
+
 
             CatscriptType type = expectedTypes.get(x);
             if(type.equals(CatscriptType.INT)) {
